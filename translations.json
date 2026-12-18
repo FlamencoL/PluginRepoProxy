@@ -36,7 +36,7 @@
     },
     "Description": {
       "Original": "Shows the date when you acquired:\n- Achievements\n- Quests\n- Duties\n- Levels\n- Fish\n- Sightseeing Log Entries\n- Glasses\n- Minions\n- Mounts\n- Orchestrion Rolls\n- Fashion Accessories\nAnd More!",
-      "Translated": "显示你获得以下内容的日期：\n- 成就\n- 任务\n- 任务搜索器\n- 等级\n- 钓鱼\n- 风景笔记条目\n- 眼镜\n- 宠物\n- 坐骑\n- 乐谱\n- 时尚配饰\n以及更多！"
+      "Translated": "显示你获得以下内容的日期：\n- 成就\n- 任务\n- 任务搜索器\n- 等级\n- 鱼类\n- 探索笔记条目\n- 眼镜\n- 萌宠\n- 坐骑\n- 乐谱\n- 时尚配饰\n以及更多！"
     }
   },
   "AcrylicXIV": {
@@ -288,11 +288,11 @@
   "ARealmReorganized": {
     "Punchline": {
       "Original": "Find what to clean up across your dresser, bags and retainers using the 7.5 Armoire.",
-      "Translated": "利用 7.5 版本的部队储物柜，找出投影台、背包和雇员背包中可以清理的物品。"
+      "Translated": "使用 7.5 版本收藏柜功能，查找投影台、背包和雇员中可以清理的物品。"
     },
     "Description": {
       "Original": "Scans the Glamour Dresser for items that can now be stored in the Armoire (per patch 7.5), finds partial and complete sets, and spots duplicates across the dresser, armoire, bags, armoury, saddlebag and retainers. Everything it finds gets highlighted right in the game's inventory windows, one color per intent, so you can see what to grab without hunting.",
-      "Translated": "扫描投影台以查找现在可以存入部队储物柜的物品（对应 7.5 版本），查找部分和完整套装，并找出投影台、部队储物柜、背包、部队背包、陆行鸟鞍囊和雇员身上重复的物品。所有找到的物品都会直接在游戏背包窗口中高亮显示，每种意图对应一种颜色，让你无需到处寻找就能看清该清理什么。"
+      "Translated": "扫描投影台以查找现在可以存入收藏柜的物品（基于 7.5 版本），查找部分或完整的套装，并识别投影台、收藏柜、背包、兵装库、陆行鸟鞍囊和雇员中的重复物品。所有找到的内容都会直接在游戏内的物品栏窗口中高亮显示，每种意图对应一种颜色，让你无需翻找即可知道该处理哪些物品。"
     }
   },
   "ARealmRepopulated": {
@@ -1278,7 +1278,7 @@
     },
     "Description": {
       "Original": "A plugin to help you manage your Glamour Dresser by identifying items that share the same visual models or can be stored in the armoire.",
-      "Translated": "一个帮助你管理投影台的插件，通过识别具有相同外观模型或可以存入部队储物柜的物品来简化管理。"
+      "Translated": "一个帮助你管理投影台的插件，通过识别外观模型相同或可以存入收藏柜的物品来辅助整理。"
     }
   },
   "Distance": {
@@ -1978,7 +1978,7 @@
     },
     "Description": {
       "Original": "Inspired by the /wiki command from Guild Wars 2, Gubal lets you open web pages in your browser straight from the in-game chat bar. Named after the Great Gubal Library, just type a slash command followed by what you're looking for to jump directly to specific guides, item pages, and articles in your default browser.\n            \n            Commands and Examples:\n            \n            /wiki [query] - Search the FFXIV Console Games Wiki (opens in browser):\n            - /wiki great gubal library (opens The Great Gubal Library dungeon guide)\n            - /wiki sightseeing log (opens the Sightseeing Log guide)\n            - /wiki relic weapons (opens the Relic Weapon progression guide)\n            - /wiki blue mage spells (opens the Blue Mage spell list)\n            \n            /lodestone [query] - Search the official Lodestone (opens in browser):\n            - /lodestone patch 7.56 (opens the Patch 7.56 notes directly)\n            - /lodestone maintenance (opens latest server maintenance notices)\n            - /lodestone eorzea database excalibur (opens official item details)\n            - /lodestone community finder (opens the Community Finder)\n            \n            /gubal - Open the configuration window to add, edit, or customize search commands with the {text} placeholder.",
-      "Translated": "受《激战2》中 /wiki 命令的启发，Gubal 允许你直接从游戏内聊天栏在浏览器中打开网页。该插件以“古堡水潭”命名，只需输入斜杠命令并加上你要搜索的内容，即可在默认浏览器中直接跳转到特定的攻略、物品页面和文章。\n            \n            命令与示例：\n            \n            /wiki [查询内容] - 搜索 FFXIV Console Games Wiki（在浏览器中打开）：\n            - /wiki great gubal library（打开古堡水潭副本攻略）\n            - /wiki sightseeing log（打开风景探索笔记攻略）\n            - /wiki relic weapons（打开古武/魂武/义武等武器制作攻略）\n            - /wiki blue mage spells（打开青魔法师技能列表）\n            \n            /lodestone [查询内容] - 搜索官方 Lodestone（在浏览器中打开）：\n            - /lodestone patch 7.56（直接打开 7.56 版本更新笔记）\n            - /lodestone maintenance（打开最新的服务器维护公告）\n            - /lodestone eorzea database excalibur（打开官方艾欧泽亚数据库中关于 Excalibur 的物品详情）\n            - /lodestone community finder（打开部队招募板）\n            \n            /gubal - 打开配置窗口，以添加、编辑或自定义带有 {text} 占位符的搜索命令。"
+      "Translated": "受《激战2》中 /wiki 命令的启发，Gubal 允许你直接从游戏内聊天栏在浏览器中打开网页。以古堡书库命名，只需输入斜杠命令并加上你要搜索的内容，即可直接在默认浏览器中跳转到特定的攻略、物品页面和文章。\n            \n            命令与示例：\n            \n            /wiki [查询内容] - 搜索 FFXIV Console Games Wiki（在浏览器中打开）：\n            - /wiki great gubal library（打开古堡书库副本攻略）\n            - /wiki sightseeing log（打开探索笔记攻略）\n            - /wiki relic weapons（打开古武武器制作攻略）\n            - /wiki blue mage spells（打开青魔法师技能列表）\n            \n            /lodestone [查询内容] - 搜索官方 Lodestone（在浏览器中打开）：\n            - /lodestone patch 7.56（直接打开 7.56 版本更新笔记）\n            - /lodestone maintenance（打开最新的服务器维护公告）\n            - /lodestone eorzea database excalibur（打开官方物品详情）\n            - /lodestone community finder（打开部队招募/社区搜索）\n            \n            /gubal - 打开配置窗口，以使用 {text} 占位符添加、编辑或自定义搜索命令。"
     }
   },
   "HandyHotbarHelper": {
@@ -3764,7 +3764,7 @@
     },
     "Description": {
       "Original": "Lets you use the mouse wheel to switch tabs (like LB/RB on controllers do).\n\nThe following windows are supported and can be toggled individually:\n\n- Aether Currents\n- Armoury Chest\n- Bait & Tackle\n- Blue Magic Spellbook\n- Character\n- Character -> Classes/Jobs\n- Character -> Reputation\n- Chocobo Saddlebag\n- Client List (via /timers)\n- Companion\n- Currency\n- Facewear\n- Fashion Accessories\n- Field Records\n- Fish Guide\n- Glamour Dresser (scrolls pages, not tabs)\n- Gold Saucer -> Card List\n- Gold Saucer -> Decks -> Edit Deck\n- Gold Saucer -> Lord of Verminion -> Minion Hotbar\n- Icons\n- Inventory\n- Island Minion Guide\n- Master's Bestiary\n- Minions\n- Mounts\n- Retainer Inventory\n- Shared FATE\n- Sightseeing Log\n- World Visit\n\nThe Command Panel already includes this functionality and instead has an option to disable its tab-scrolling sound effect.",
-      "Translated": "允许你使用鼠标滚轮切换标签页（就像手柄上的 LB/RB 键一样）。\n\n支持以下窗口，且可以单独开启或关闭：\n\n- 风脉泉\n- 军队背包\n- 鱼饵\n- 青魔法书\n- 角色\n- 角色 -> 兵装/特职\n- 角色 -> 名誉\n- 陆行鸟鞍囊\n- 客户端列表（通过 /timers）\n- 伙伴\n- 货币\n- 面饰\n- 时尚配饰\n- 战利品档案\n- 钓鱼笔记\n- 投影台（滚动页面，而非标签页）\n- 金碟游乐场 -> 卡牌列表\n- 金碟游乐场 -> 卡组 -> 编辑卡组\n- 金碟游乐场 -> 饱和龙大战 -> 宠物热键栏\n- 图标\n- 背包\n- 无人岛宠物指南\n- 大师鉴别录\n- 宠物\n- 坐骑\n- 雇员背包\n- 联合命运之战\n- 观光笔记\n- 跨界传送\n\n命令面板已包含此功能，并提供了一个禁用其标签页滚动音效的选项。"
+      "Translated": "允许你使用鼠标滚轮切换标签页（类似于手柄上的 LB/RB 键）。\n\n支持以下窗口，并可单独开启或关闭：\n\n- 风脉泉\n- 兵装库\n- 鱼饵与钓具\n- 青魔法书\n- 角色\n- 角色 -> 职业\n- 角色 -> 声望\n- 陆行鸟鞍囊\n- 客户端列表（通过 /timers）\n- 伙伴\n- 货币\n- 面部装饰\n- 时尚配饰\n- 冒险者笔记\n- 鱼类图鉴\n- 投影台（滚动页面，而非标签页）\n- 金碟游乐场 -> 卡片列表\n- 金碟游乐场 -> 卡组 -> 编辑卡组\n- 金碟游乐场 -> 萌宠之王 -> 宠物热键栏\n- 图标\n- 物品栏\n- 岛屿宠物图鉴\n- 大师图鉴\n- 宠物\n- 坐骑\n- 雇员物品栏\n- 区域危命任务\n- 探索笔记\n- 跨服传送\n\n命令面板已包含此功能，并提供了一个禁用标签页滚动音效的选项。"
     }
   },
   "SeatedSidekickSpectator": {
@@ -3834,7 +3834,7 @@
     },
     "Description": {
       "Original": "Normally the Fitting Room defaults to showing you just the piece of gear you’re trying on. This plugin inverts that behaviour: when you launch the game, the Fitting Room (plus Item Dyeing and Glamour Plate Selection) will show all your gear by default.\n\nNB: there are some oddities to how Item Dyeing and Glamour Plate Selection behave when this plugin is doing its thing. If you’d rather it not touch those windows at all, there’s an option for that (and more details about the problem) in the settings.\n\nIcon adapted from OpenMoji, CC BY-SA 4.0.",
-      "Translated": "通常试穿窗口默认只显示你正在试穿的那件装备。这个插件颠覆了这一行为：当你打开该功能时，试穿窗口（以及物品染色和投影模板选择）将默认显示你所有的装备。\n\n注意：当此插件生效时，物品染色和投影模板选择的表现可能会有些异常。如果你希望它完全不影响这些窗口，可以在设置中找到相关选项（以及有关该问题的更多详情）。\n\n图标改编自 OpenMoji，采用 CC BY-SA 4.0 协议。"
+      "Translated": "通常情况下，试穿窗口默认只显示你正在试穿的那一件装备。此插件反转了该行为：当你启动游戏时，试穿窗口（以及物品染色和投影模板选择）将默认显示你所有的装备。\n\n注意：当此插件运行时，物品染色和投影模板选择的行为可能会出现一些异常。如果你不希望它影响这些窗口，可以在设置中找到相关选项（以及关于该问题的更多详细信息）。\n\n图标改编自 OpenMoji，CC BY-SA 4.0。"
     }
   },
   "Shrinkage": {
@@ -4380,11 +4380,11 @@
   "Tourist": {
     "Punchline": {
       "Original": "Finish your sightseeing log.",
-      "Translated": "完成你的风景观光笔记。"
+      "Translated": "完成你的探索笔记。"
     },
     "Description": {
       "Original": "Tourist adds a window to assist with the sightseeing log.\n\n- Show when sightseeing log vistas are available\n- Add markers for ARR vistas\n- Open vista locations on your map\n- Hide already completed or unavailable vistas\n- Show the command needed for each vista\n\n\"sightseeing\" icon by muhammad, from thenounproject.com CC BY 3.0",
-      "Translated": "Tourist 添加了一个窗口来辅助完成风景观光笔记。\n\n- 显示风景观光笔记的观景点何时可用\n- 为重生之境的观景点添加标记\n- 在地图上打开观景点位置\n- 隐藏已完成或不可用的观景点\n- 显示每个观景点所需的指令\n\n\"sightseeing\" 图标由 muhammad 制作，来自 thenounproject.com CC BY 3.0"
+      "Translated": "Tourist 添加了一个窗口来辅助完成探索笔记。\n\n- 显示当前可完成的探索笔记地点\n- 为重生之境的探索笔记添加标记\n- 在地图上打开探索笔记地点\n- 隐藏已完成或不可用的探索笔记\n- 显示每个探索笔记所需的动作指令\n\n\"sightseeing\" 图标作者：muhammad，来自 thenounproject.com CC BY 3.0"
     }
   },
   "TPie": {
