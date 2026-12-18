@@ -105,9 +105,6 @@ jobs:
           if (-not ($entries | Where-Object { $_ -match 'relay[\\/]PluginRepoProxy\.Relay\.exe$' })) {
             throw "relay exe missing from latest.zip"
           }
-          if (-not ($entries | Where-Object { $_ -match '^images[\\/]icon\.png$' })) {
-            throw "images/icon.png missing from latest.zip"
-          }
 
       # 解压后就是开发插件目录：在卫月的开发插件路径里指向其中的 PluginRepoProxy.dll。
       - name: Upload plugin (dev plugin folder)
@@ -157,6 +154,14 @@ jobs:
             exit 1
           fi
 
+      # 只取插件图标：编译在 Windows 任务里，这里没有源码
+      - name: 拉取插件图标
+        uses: actions/checkout@v5
+        with:
+          path: src
+          sparse-checkout: ${{ env.PLUGIN_NAME }}/images/icon.png
+          sparse-checkout-cone-mode: false
+
       - name: 拉取插件源仓库
         uses: actions/checkout@v5
         with:
@@ -175,8 +180,7 @@ jobs:
           mkdir -p plugin-repo/plugins/$PLUGIN_NAME
           cp package/latest.zip plugin-repo/plugins/$PLUGIN_NAME/latest.zip
           # 插件图标：PluginRepoProxy.json 的 IconUrl 指向插件源仓库里的这个文件
-          unzip -p package/latest.zip images/icon.png > plugin-repo/plugins/$PLUGIN_NAME/icon.png
-          test -s plugin-repo/plugins/$PLUGIN_NAME/icon.png
+          cp src/$PLUGIN_NAME/images/icon.png plugin-repo/plugins/$PLUGIN_NAME/icon.png
 
           URL="https://raw.githubusercontent.com/$PLUGIN_REPO/$PLUGIN_REPO_BRANCH/plugins/$PLUGIN_NAME/latest.zip"
           # 去掉可能存在的 UTF-8 BOM，否则 jq 解析失败
