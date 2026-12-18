@@ -8,8 +8,10 @@ file at runtime.
 Uses any OpenAI-compatible chat completions API; by default Google Gemini:
   TRANSLATE_API_KEY   required
   TRANSLATE_ENDPOINT  default: Gemini's OpenAI-compatible endpoint
-  TRANSLATE_MODEL     default: newest stable Gemini Flash-Lite found in the model list
-Stops early when the free quota runs out; the next run continues where this one stopped.
+  TRANSLATE_MODEL     comma-separated models to try in order; default: the two newest stable
+                      Gemini Flash-Lite models, then the two newest Flash models
+A model that keeps answering 5xx (e.g. 503 overloaded) is replaced by the next one.
+Stops early when the free quota runs out or no model is available; the next run continues.
 Stops immediately (non-zero exit) when the API answers with something that is not an API response.
 
 translations.json:
@@ -53,6 +55,10 @@ class QuotaExhausted(Exception):
     """Out of quota for now: keep what we have and continue next run."""
 
 
+class Unavailable(Exception):
+    """The model keeps failing on the server side (e.g. 503 overloaded): try another model."""
+
+
 def log(msg):
     print(msg, flush=True)
 
@@ -82,20 +88,23 @@ def version_key(model_id):
     return [int(n) for n in re.findall(r"\d+", model_id)]
 
 
-def pick_model(endpoint, key):
+def pick_models(endpoint, key):
+    """Models to try in order: TRANSLATE_MODEL (comma-separated) or Gemini Flash-Lite, then Flash, newest first."""
     forced = os.environ.get("TRANSLATE_MODEL")
     if forced:
-        return forced
+        return [m.strip() for m in forced.split(",") if m.strip()]
     try:
         ids = [m["id"].removeprefix("models/") for m in http_json(f"{endpoint}/models", key)["data"]]
     except urllib.error.HTTPError as e:
         raise Fatal(f"listing models failed: HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:300]}")
     stable = [i for i in ids if i.startswith("gemini") and not re.search(r"preview|exp|tts|image|live|audio|embed", i)]
+    models = []
     for kind in ("flash-lite", "flash"):
         candidates = [i for i in stable if re.search(rf"-{kind}(-\d+)?$", i)]
-        if candidates:
-            return max(candidates, key=version_key)
-    raise Fatal(f"no Gemini Flash model found; set TRANSLATE_MODEL. Available: {ids}")
+        models += sorted(candidates, key=version_key, reverse=True)[:2]
+    if not models:
+        raise Fatal(f"no Gemini Flash model found; set TRANSLATE_MODEL. Available: {ids}")
+    return models
 
 
 def collect_work(plugins, translations):
@@ -148,7 +157,8 @@ def translate_batch(endpoint, key, model, batch):
     }
 
     rate_limited = False
-    for attempt in range(3):
+    server_errors = 0
+    for attempt in range(4):
         try:
             result = http_json(f"{endpoint}/chat/completions", key, body)
             if "choices" not in result:
@@ -168,6 +178,13 @@ def translate_batch(endpoint, key, model, batch):
                 continue
             if e.code in (400, 401, 403, 404):
                 raise Fatal(f"HTTP {e.code}: {detail}")
+            if e.code >= 500:
+                server_errors += 1
+                if server_errors >= 3:
+                    raise Unavailable(f"HTTP {e.code}")
+                log(f"{model}: HTTP {e.code}, retrying in {30 * server_errors}s")
+                time.sleep(30 * server_errors)
+                continue
             log(f"::warning::HTTP {e.code}: {detail}")
         except (urllib.error.URLError, TimeoutError) as e:
             log(f"::warning::{type(e).__name__}: {e}")
@@ -199,29 +216,39 @@ def main():
     work = collect_work(plugins, translations)
     log(f"to translate: {len(work)} fields, {sum(len(w[2]) for w in work)} chars")
 
-    done = requests = 0
+    done = requests = answered = 0
     error = None
     if work:
-        model = pick_model(endpoint, key)
-        log(f"model: {model}")
+        models = pick_models(endpoint, key)
+        log(f"models: {', '.join(models)}")
+        model = models.pop(0)
         try:
             for batch in batches(work):
                 if requests >= MAX_REQUESTS:
                     log(f"request limit ({MAX_REQUESTS}) reached; continuing next run")
                     break
-                if requests:
-                    time.sleep(REQUEST_INTERVAL)
-                requests += 1
-                result = translate_batch(endpoint, key, model, batch)
+                while True:
+                    if requests:
+                        time.sleep(REQUEST_INTERVAL)
+                    requests += 1
+                    try:
+                        result = translate_batch(endpoint, key, model, batch)
+                        break
+                    except Unavailable as e:
+                        if not models:
+                            raise QuotaExhausted(f"all models unavailable ({e})")
+                        log(f"::warning::{model} unavailable ({e}), switching to {models[0]}")
+                        model = models.pop(0)
                 for i, translated in result.items():
                     name, field, text = batch[i]
                     translations.setdefault(name, {})[field] = {"Original": text, "Translated": translated}
                     done += 1
-                log(f"request {requests}: {len(result)}/{len(batch)} translated")
-                if requests >= 3 and done == 0:
-                    raise Fatal("first 3 requests translated nothing")
+                answered += 1
+                log(f"request {requests} ({model}): {len(result)}/{len(batch)} translated")
+                if answered >= 3 and done == 0:
+                    raise Fatal("first 3 batches translated nothing")
         except QuotaExhausted as e:
-            log(f"::warning::quota exhausted, continuing next run: {e}")
+            log(f"::warning::stopping for now, continuing next run: {e}")
         except Fatal as e:
             error = e
 
