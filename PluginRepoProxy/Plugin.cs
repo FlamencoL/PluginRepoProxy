@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Dalamud.Game.Command;
 using Dalamud.Interface.Windowing;
 using Dalamud.IoC;
@@ -31,8 +33,13 @@ public sealed class Plugin : IDalamudPlugin
     private readonly ClientHijacker hijacker;
     private readonly RelayManager relay;
 
+    private static readonly TimeSpan TranslationRefreshInterval = TimeSpan.FromHours(6);
+    private static readonly TimeSpan TranslationRetryInterval = TimeSpan.FromMinutes(5);
+
     private DateTime nextConflictCheck;
     private string? conflict;
+    private DateTime nextTranslationRefresh;
+    private Task? translationTask;
 
     public Plugin()
     {
@@ -44,7 +51,10 @@ public sealed class Plugin : IDalamudPlugin
             Log.Warning($"[PluginRepoProxy] {problem}");
 
         routing = new RoutingHandler(Configuration, Bridge.HappyEyeballs, RequestLog, Log);
-        hijacker = new ClientHijacker(Bridge, routing, Log);
+        Translations = new Translations(PluginInterface.GetPluginConfigDirectory());
+        Translations.LoadCache();
+        var translating = new TranslatingHandler(routing, Translations, Configuration, Log);
+        hijacker = new ClientHijacker(Bridge, routing, translating, Log);
         relay = new RelayManager(
             Configuration,
             PluginInterface.AssemblyLocation.Directory!.FullName,
@@ -68,6 +78,8 @@ public sealed class Plugin : IDalamudPlugin
     public Configuration Configuration { get; }
 
     public RequestLog RequestLog { get; }
+
+    public Translations Translations { get; }
 
     internal DalamudBridge Bridge { get; }
 
@@ -114,6 +126,32 @@ public sealed class Plugin : IDalamudPlugin
         var exitReady = Configuration.Exit == ExitMode.CustomProxy || relay.IsRunning;
         var shouldBeActive = Configuration.Enabled && routing.ConfigError == null && exitReady;
         hijacker.Tick(shouldBeActive, conflict);
+
+        MaybeRefreshTranslations();
+    }
+
+    private void MaybeRefreshTranslations()
+    {
+        // Download only once our route is up, so the request goes through the relay/proxy.
+        if (!Configuration.TranslateDescriptions || !hijacker.Active ||
+            DateTime.UtcNow < nextTranslationRefresh || translationTask is { IsCompleted: false })
+            return;
+
+        nextTranslationRefresh = DateTime.UtcNow + TranslationRefreshInterval;
+        translationTask = Task.Run(async () =>
+        {
+            var changed = await Translations.RefreshAsync(routing, CancellationToken.None).ConfigureAwait(false);
+            if (Translations.LastError != null)
+            {
+                Log.Warning($"[PluginRepoProxy] 插件简介翻译：{Translations.LastError}");
+                nextTranslationRefresh = DateTime.UtcNow + TranslationRetryInterval;
+            }
+            else if (changed)
+            {
+                Log.Information($"[PluginRepoProxy] 插件简介翻译已更新：{Translations.Count} 个插件");
+                hijacker.RequestReload();
+            }
+        });
     }
 
     private static string? FindConflict()

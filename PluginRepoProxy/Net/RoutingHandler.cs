@@ -76,10 +76,11 @@ public sealed class RoutingHandler : HttpMessageHandler
     /// <summary>
     /// Creates a replacement for one of Dalamud's HttpClients, carrying over the settings the
     /// original had (default headers such as User-Agent/Accept, timeout, version policy).
+    /// <paramref name="handler"/> may put another handler in front of this one.
     /// </summary>
-    public HttpClient CreateClientLike(HttpClient original)
+    public HttpClient CreateClientLike(HttpClient original, HttpMessageHandler? handler = null)
     {
-        var client = new HttpClient(this, disposeHandler: false)
+        var client = new HttpClient(handler ?? this, disposeHandler: false)
         {
             Timeout = original.Timeout,
             DefaultRequestVersion = original.DefaultRequestVersion,

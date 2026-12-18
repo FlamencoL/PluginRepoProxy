@@ -61,6 +61,8 @@ internal sealed class ConfigWindow : Window
         ImGui.Separator();
         DrawRouting();
         ImGui.Separator();
+        DrawTranslation();
+        ImGui.Separator();
         DrawProbe();
         ImGui.Separator();
         DrawLog();
@@ -238,6 +240,33 @@ internal sealed class ConfigWindow : Window
 
         if (ImGui.Button("立即刷新插件仓库"))
             plugin.ReloadRepos();
+    }
+
+    private void DrawTranslation()
+    {
+        var cfg = plugin.Configuration;
+        var t = plugin.Translations;
+
+        var translate = cfg.TranslateDescriptions;
+        if (ImGui.Checkbox("翻译主库插件简介（机翻）", ref translate))
+        {
+            cfg.TranslateDescriptions = translate;
+            plugin.SaveAndApply(reloadRepos: true);
+        }
+
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip("把主库插件的简介和说明换成中文机翻，说明末尾保留原文。\n原文改动后、重新翻译之前，该插件显示英文。\n只在本插件接管时生效。");
+
+        if (!cfg.TranslateDescriptions)
+            return;
+
+        ImGui.SameLine();
+        if (t.LastError != null)
+            ImGui.TextColored(ImGuiColors.DalamudYellow, t.LastError + (t.Count > 0 ? $"（使用缓存：{t.Count} 个插件）" : ""));
+        else if (t.LoadedAt is { } at)
+            ImGui.TextColored(ImGuiColors.DalamudGrey, $"{t.Count} 个插件，{at:MM-dd HH:mm} 获取");
+        else
+            ImGui.TextColored(ImGuiColors.DalamudGrey, "尚未获取");
     }
 
     private void DrawProbe()

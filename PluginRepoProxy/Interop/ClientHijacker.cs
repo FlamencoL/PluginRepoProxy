@@ -27,6 +27,8 @@ internal sealed class ClientHijacker : IDisposable
 
     private readonly DalamudBridge bridge;
     private readonly RoutingHandler routing;
+    // In front of the routing handler for repo clients only: translates main repo descriptions.
+    private readonly HttpMessageHandler repoHandler;
     private readonly IPluginLog log;
 
     // ours -> original, so we only ever restore what we replaced.
@@ -41,10 +43,11 @@ internal sealed class ClientHijacker : IDisposable
     private DateTime nextTick;
     private bool sharedConflictReported;
 
-    public ClientHijacker(DalamudBridge bridge, RoutingHandler routing, IPluginLog log)
+    public ClientHijacker(DalamudBridge bridge, RoutingHandler routing, HttpMessageHandler repoHandler, IPluginLog log)
     {
         this.bridge = bridge;
         this.routing = routing;
+        this.repoHandler = repoHandler;
         this.log = log;
     }
 
@@ -148,7 +151,7 @@ internal sealed class ClientHijacker : IDisposable
                 continue;
             }
 
-            bridge.SetRepoClient(repo, Wrap(current));
+            bridge.SetRepoClient(repo, Wrap(current, repoHandler));
             swapped++;
             count++;
             log.Debug($"[PluginRepoProxy] 已接管仓库：{bridge.GetRepoUrl(repo)}");
@@ -191,11 +194,11 @@ internal sealed class ClientHijacker : IDisposable
             TaskScheduler.Default);
     }
 
-    private HttpClient Wrap(HttpClient original)
+    private HttpClient Wrap(HttpClient original, HttpMessageHandler? handler = null)
     {
         if (!wrappers.TryGetValue(original, out var ours))
         {
-            ours = routing.CreateClientLike(original);
+            ours = routing.CreateClientLike(original, handler);
             wrappers[original] = ours;
             originals[ours] = original;
         }

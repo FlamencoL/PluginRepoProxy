@@ -60,6 +60,9 @@ public sealed class Configuration : IPluginConfiguration
     /// <summary>Extra domain suffixes to route through the proxy, in addition to the built-in GitHub list.</summary>
     public List<string> ExtraHosts { get; set; } = new();
 
+    /// <summary>Replace main repo plugin descriptions with machine translations.</summary>
+    public bool TranslateDescriptions { get; set; } = true;
+
     /// <summary>The proxy URL actually used by the routing handler.</summary>
     public string EffectiveProxyUrl =>
         Exit == ExitMode.BuiltInRelay ? $"http://127.0.0.1:{RelayPort}" : ProxyUrl;

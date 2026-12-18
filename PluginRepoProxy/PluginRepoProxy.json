@@ -3,7 +3,7 @@
   "RepoUrl": "https://github.com/FlamencoL/PluginRepoProxy",
   "Name": "PluginRepoProxy",
   "Punchline": "让插件仓库的 GitHub 请求走本机代理，绕开加速器。",
-  "Description": "开着国服加速器时，Dalamud 的 GitHub 请求会被一起加速到国内节点，导致第三方库刷新和插件下载失败。本插件只接管 Dalamud 的插件仓库和插件下载这两个 HttpClient，把白名单域名（默认是 GitHub 相关域名）交给自带的本机中转程序，从本机原出口直连，也可以改用你自己的代理；其他请求保持原样；代理失败时自动回到原路径。不使用 Harmony，不影响其他插件。命令：/pluginrepoproxy",
+  "Description": "开着国服加速器时，Dalamud 的 GitHub 请求会被一起加速到国内节点，导致第三方库刷新和插件下载失败。本插件只接管 Dalamud 的插件仓库和插件下载这两个 HttpClient，把白名单域名（默认是 GitHub 相关域名）交给自带的本机中转程序，从本机原出口直连，也可以改用你自己的代理；其他请求保持原样；代理失败时自动回到原路径。另外可以把主库插件的简介换成中文机翻（可关闭）。不使用 Harmony，不影响其他插件。命令：/pluginrepoproxy",
   "ApplicableVersion": "any",
   "LoadPriority": 1000,
   "LoadSync": true,
