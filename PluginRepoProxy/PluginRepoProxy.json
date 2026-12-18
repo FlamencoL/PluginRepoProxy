@@ -2,7 +2,7 @@
   "Author": "Flamenco",
   "RepoUrl": "https://github.com/FlamencoL/PluginRepoProxy",
   "Name": "PluginRepoProxy",
-  "Punchline": "让插件仓库的 GitHub 请求走本机代理，绕开加速器。",
+  "Punchline": "让插件仓库的请求走本机代理，绕开加速器。",
   "Description": "让卫月的插件仓库和插件下载请求经自带的中转程序绕开加速器。附带主库插件简介中文机翻。",
   "ApplicableVersion": "any",
   "LoadPriority": 1000,
