@@ -16,7 +16,7 @@
 
 推送 `v` 开头的四位版本标签（如 `v0.2.0.1`）时，自动发布到插件源并创建 Release。插件和中转程序使用同一个版本号，取自标签，发布时不需要改代码。
 
-翻译任务在 [scripts/translate.py](scripts/translate.py)，每天运行一次，需要 secret `TRANSLATE_API_KEY`（Gemini API key）。
+翻译任务在 [scripts/translate.py](scripts/translate.py)，每天运行一次，需要 secret `TRANSLATE_API_KEY`（Gemini API key）。提示词和国服译名对照表在 [scripts/translate-prompt.md](scripts/translate-prompt.md)。
 
 ## 致谢
 

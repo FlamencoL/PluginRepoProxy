@@ -38,13 +38,12 @@ REQUEST_INTERVAL = float(os.environ.get("REQUEST_INTERVAL", "6"))
 FIELDS = ("Punchline", "Description")
 CJK = re.compile(r"[\u4e00-\u9fff]")
 
-SYSTEM_PROMPT = """你是《最终幻想14》（FFXIV）国服玩家社区的译者，负责把 Dalamud 插件的简介翻译成简体中文。
-要求：
-- 准确、自然、简洁，符合中文玩家的说法；游戏内名词使用国服官方译名（如 Duty Finder=任务搜索器，Retainer=雇员，Glamour=投影，Glamour Dresser=投影台，Glamour Plate=投影模板，Hotbar=热键栏）。
-- 不翻译：插件名、命令（以 / 开头）、URL、代码、按键名、作者名、版本号。
-- 保留原文的换行和 Markdown 格式。
-- 不添加原文没有的内容，不加解释。
-输入是一个 JSON 对象，键是编号，值是英文原文。输出一个 JSON 对象，键保持不变，值是对应的中文译文。只输出 JSON。"""
+# System prompt, including the CN term glossary. Edit that file, not this script.
+PROMPT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "translate-prompt.md")
+
+# Optional: entries whose original text matches this regex (case-insensitive) are translated again,
+# e.g. after adding a term to the glossary.
+RETRANSLATE = os.environ.get("RETRANSLATE", "").strip()
 
 
 class Fatal(Exception):
@@ -107,7 +106,7 @@ def pick_models(endpoint, key):
     return models
 
 
-def collect_work(plugins, translations):
+def collect_work(plugins, translations, retranslate=None):
     """Returns [(InternalName, field, text)] that need (re)translation."""
     work = []
     for p in plugins:
@@ -120,7 +119,8 @@ def collect_work(plugins, translations):
             if not text or CJK.search(text):
                 continue
             old = entry.get(field)
-            if old and old.get("Original") == text and old.get("Translated"):
+            if old and old.get("Original") == text and old.get("Translated") and \
+                    not (retranslate and retranslate.search(text)):
                 continue
             work.append((name, field, text))
     return work
@@ -144,14 +144,14 @@ def parse_content(content):
     return json.loads(fenced.group(1) if fenced else content)
 
 
-def translate_batch(endpoint, key, model, batch):
+def translate_batch(endpoint, key, model, batch, system_prompt):
     payload = {str(i): item[2] for i, item in enumerate(batch)}
     body = {
         "model": model,
         "temperature": 0.2,
         "response_format": {"type": "json_object"},
         "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": system_prompt},
             {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
         ],
     }
@@ -213,7 +213,18 @@ def main():
     for name in [n for n in translations if n not in live]:
         del translations[name]
 
-    work = collect_work(plugins, translations)
+    with open(PROMPT_FILE, encoding="utf-8-sig") as f:
+        system_prompt = f.read().strip()
+
+    retranslate = None
+    if RETRANSLATE:
+        try:
+            retranslate = re.compile(RETRANSLATE, re.I)
+        except re.error as e:
+            raise Fatal(f"RETRANSLATE is not a valid regex: {e}")
+        log(f"retranslating entries matching: {RETRANSLATE}")
+
+    work = collect_work(plugins, translations, retranslate)
     log(f"to translate: {len(work)} fields, {sum(len(w[2]) for w in work)} chars")
 
     done = requests = answered = 0
@@ -232,7 +243,7 @@ def main():
                         time.sleep(REQUEST_INTERVAL)
                     requests += 1
                     try:
-                        result = translate_batch(endpoint, key, model, batch)
+                        result = translate_batch(endpoint, key, model, batch, system_prompt)
                         break
                     except Unavailable as e:
                         if not models:

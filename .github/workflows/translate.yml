@@ -1,4 +1,6 @@
 # 每天把卫月主库插件简介中新增或改动的条目机翻成中文，提交到 translations.json，插件运行时下载它。
+# 提示词和国服译名对照表在 scripts/translate-prompt.md。改了对照表后，手动运行并在 retranslate 里
+# 填上相关英文词，就会重新翻译原文包含这些词的条目。
 # 需要 secret TRANSLATE_API_KEY（Google AI Studio 的 Gemini API key）。
 # 可选仓库变量：TRANSLATE_MODEL（指定模型）、TRANSLATE_ENDPOINT（换用其他兼容 OpenAI 格式的服务）。
 name: Translate
@@ -8,6 +10,11 @@ on:
   schedule:
     - cron: "30 1 * * *"
   workflow_dispatch:
+    inputs:
+      retranslate:
+        description: "重新翻译原文包含这些词的条目（正则，不区分大小写，如 armoire|armou?ry chest）。留空则只翻译新增和改动的条目。"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -27,6 +34,7 @@ jobs:
           TRANSLATE_API_KEY: ${{ secrets.TRANSLATE_API_KEY }}
           TRANSLATE_MODEL: ${{ vars.TRANSLATE_MODEL }}
           TRANSLATE_ENDPOINT: ${{ vars.TRANSLATE_ENDPOINT }}
+          RETRANSLATE: ${{ inputs.retranslate }}
         run: python3 scripts/translate.py
 
       # 即使翻译中途出错，也保存已完成的部分。
