@@ -288,11 +288,11 @@
   "ARealmReorganized": {
     "Punchline": {
       "Original": "Find what to clean up across your dresser, bags and retainers using the 7.5 Armoire.",
-      "Translated": ""
+      "Translated": "利用 7.5 版本的部队储物柜，找出投影台、背包和雇员背包中可以清理的物品。"
     },
     "Description": {
       "Original": "Scans the Glamour Dresser for items that can now be stored in the Armoire (per patch 7.5), finds partial and complete sets, and spots duplicates across the dresser, armoire, bags, armoury, saddlebag and retainers. Everything it finds gets highlighted right in the game's inventory windows, one color per intent, so you can see what to grab without hunting.",
-      "Translated": ""
+      "Translated": "扫描投影台以查找现在可以存入部队储物柜的物品（对应 7.5 版本），查找部分和完整套装，并找出投影台、部队储物柜、背包、部队背包、陆行鸟鞍囊和雇员身上重复的物品。所有找到的物品都会直接在游戏背包窗口中高亮显示，每种意图对应一种颜色，让你无需到处寻找就能看清该清理什么。"
     }
   },
   "ARealmRepopulated": {
@@ -858,7 +858,7 @@
     },
     "Description": {
       "Original": "Collections provides an interface to track, discover and interact with your Collections in game.\nIntegrates with Glamour systems (Preview, Create Sets, Glamour Plates).\nSupports: Glamour, Mounts, Minions, Emotes, Hairstyles, Triple Triad, Blue Mage, Bardings, Framer Kits, Orchestrions, Outfits, Fashion Accessories, Facewear.",
-      "Translated": ""
+      "Translated": "Collections 提供了一个游戏内界面，用于追踪、发现和与你的收藏互动。\n与投影系统集成（预览、创建套装、投影模板）。\n支持：投影、坐骑、宠物、动作、发型、九宫幻卡、青魔法师、陆行鸟装甲、名片构件、乐谱、服装、时尚配饰、面饰。"
     }
   },
   "CollectorsAnxiety": {
@@ -1274,11 +1274,11 @@
   "Dispeller": {
     "Punchline": {
       "Original": "Easily clean out your Glamour Dresser.",
-      "Translated": ""
+      "Translated": "轻松清理你的投影台。"
     },
     "Description": {
       "Original": "A plugin to help you manage your Glamour Dresser by identifying items that share the same visual models or can be stored in the armoire.",
-      "Translated": ""
+      "Translated": "一个帮助你管理投影台的插件，通过识别具有相同外观模型或可以存入部队储物柜的物品来简化管理。"
     }
   },
   "Distance": {
@@ -1874,11 +1874,11 @@
   "Glamaholic": {
     "Punchline": {
       "Original": "Save and swap your glamour plates.",
-      "Translated": ""
+      "Translated": "保存并切换你的投影模板。"
     },
     "Description": {
       "Original": "Create and save as many glamour plates as you want. Activate up to 15 of them\nat once at the Glamour Dresser. Supports exporting and importing plates for\neasy sharing.",
-      "Translated": ""
+      "Translated": "创建并保存任意数量的投影模板。在投影台处一次最多可激活 15 个模板。支持导出和导入模板以便于分享。"
     }
   },
   "GlamourRoulette": {
@@ -1888,7 +1888,7 @@
     },
     "Description": {
       "Original": "Uses the command /glamourroulette to randomly apply a saved Glamour Plate.",
-      "Translated": ""
+      "Translated": "使用命令 /glamourroulette 随机应用一个已保存的投影模板。"
     }
   },
   "GlamourSpamRemover": {
@@ -1904,21 +1904,21 @@
   "GlamourWishlist": {
     "Punchline": {
       "Original": "Create wish lists of items you want to glamour",
-      "Translated": ""
+      "Translated": "为你想要投影的物品创建愿望单"
     },
     "Description": {
       "Original": "Create and manage lists of items that you want to save for glamouring later. Right-click context menus on items can be used to quickly add an item to a list.",
-      "Translated": ""
+      "Translated": "创建并管理你想要留作以后投影的物品列表。可以通过物品的右键菜单快速将物品添加到列表中。"
     }
   },
   "GlamSwapCommand": {
     "Punchline": {
       "Original": "Swap glams to your currently selected gearset!",
-      "Translated": ""
+      "Translated": "将投影切换到你当前选中的配装！"
     },
     "Description": {
       "Original": "Adds a command to swap glamours without needing to specify which gearset. Why this isn't in the base game, I don't know. Usage: /cgs <glamNumber>",
-      "Translated": ""
+      "Translated": "添加了一个无需指定配装即可切换投影的命令。真不知道为什么游戏本体里没有这个功能。用法：/cgs <glamNumber>"
     }
   },
   "Globetrotter": {
@@ -3764,7 +3764,7 @@
     },
     "Description": {
       "Original": "Lets you use the mouse wheel to switch tabs (like LB/RB on controllers do).\n\nThe following windows are supported and can be toggled individually:\n\n- Aether Currents\n- Armoury Chest\n- Bait & Tackle\n- Blue Magic Spellbook\n- Character\n- Character -> Classes/Jobs\n- Character -> Reputation\n- Chocobo Saddlebag\n- Client List (via /timers)\n- Companion\n- Currency\n- Facewear\n- Fashion Accessories\n- Field Records\n- Fish Guide\n- Glamour Dresser (scrolls pages, not tabs)\n- Gold Saucer -> Card List\n- Gold Saucer -> Decks -> Edit Deck\n- Gold Saucer -> Lord of Verminion -> Minion Hotbar\n- Icons\n- Inventory\n- Island Minion Guide\n- Master's Bestiary\n- Minions\n- Mounts\n- Retainer Inventory\n- Shared FATE\n- Sightseeing Log\n- World Visit\n\nThe Command Panel already includes this functionality and instead has an option to disable its tab-scrolling sound effect.",
-      "Translated": ""
+      "Translated": "允许你使用鼠标滚轮切换标签页（就像手柄上的 LB/RB 键一样）。\n\n支持以下窗口，且可以单独开启或关闭：\n\n- 风脉泉\n- 军队背包\n- 鱼饵\n- 青魔法书\n- 角色\n- 角色 -> 兵装/特职\n- 角色 -> 名誉\n- 陆行鸟鞍囊\n- 客户端列表（通过 /timers）\n- 伙伴\n- 货币\n- 面饰\n- 时尚配饰\n- 战利品档案\n- 钓鱼笔记\n- 投影台（滚动页面，而非标签页）\n- 金碟游乐场 -> 卡牌列表\n- 金碟游乐场 -> 卡组 -> 编辑卡组\n- 金碟游乐场 -> 饱和龙大战 -> 宠物热键栏\n- 图标\n- 背包\n- 无人岛宠物指南\n- 大师鉴别录\n- 宠物\n- 坐骑\n- 雇员背包\n- 联合命运之战\n- 观光笔记\n- 跨界传送\n\n命令面板已包含此功能，并提供了一个禁用其标签页滚动音效的选项。"
     }
   },
   "SeatedSidekickSpectator": {
@@ -3834,7 +3834,7 @@
     },
     "Description": {
       "Original": "Normally the Fitting Room defaults to showing you just the piece of gear you’re trying on. This plugin inverts that behaviour: when you launch the game, the Fitting Room (plus Item Dyeing and Glamour Plate Selection) will show all your gear by default.\n\nNB: there are some oddities to how Item Dyeing and Glamour Plate Selection behave when this plugin is doing its thing. If you’d rather it not touch those windows at all, there’s an option for that (and more details about the problem) in the settings.\n\nIcon adapted from OpenMoji, CC BY-SA 4.0.",
-      "Translated": ""
+      "Translated": "通常试穿窗口默认只显示你正在试穿的那件装备。这个插件颠覆了这一行为：当你打开该功能时，试穿窗口（以及物品染色和投影模板选择）将默认显示你所有的装备。\n\n注意：当此插件生效时，物品染色和投影模板选择的表现可能会有些异常。如果你希望它完全不影响这些窗口，可以在设置中找到相关选项（以及有关该问题的更多详情）。\n\n图标改编自 OpenMoji，采用 CC BY-SA 4.0 协议。"
     }
   },
   "Shrinkage": {
