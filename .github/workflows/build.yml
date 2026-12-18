@@ -14,6 +14,11 @@ on:
   push:
     branches: [ "main" ]
     tags: [ "v*" ]
+    # 翻译数据和翻译脚本的改动不影响插件，不触发编译（标签推送不受此限制）。
+    paths-ignore:
+      - "translations.json"
+      - "scripts/**"
+      - ".github/workflows/translate.yml"
   pull_request:
   workflow_dispatch:
 

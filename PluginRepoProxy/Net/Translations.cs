@@ -10,14 +10,14 @@ using System.Threading.Tasks;
 namespace PluginRepoProxy.Net;
 
 /// <summary>
-/// Machine translations of the main repo's plugin descriptions, maintained by a scheduled
-/// workflow in FFXIVDalamudPlugins. Downloaded through our own route and cached on disk, so a
-/// cached copy is available right away on the next start.
+/// Machine translations of the main repo's plugin descriptions, maintained by the scheduled
+/// translate workflow in this repo (scripts/translate.py). Downloaded through our own route and
+/// cached on disk, so a cached copy is available right away on the next start.
 /// </summary>
 public sealed class Translations
 {
     public const string SourceUrl =
-        "https://raw.githubusercontent.com/FlamencoL/FFXIVDalamudPlugins/main/translations.json";
+        "https://raw.githubusercontent.com/FlamencoL/PluginRepoProxy/main/translations.json";
 
     private const string Separator = "\n\n—— 原文 ——\n";
 

@@ -1,0 +1,51 @@
+# 每天把卫月主库插件简介中新增或改动的条目机翻成中文，提交到 translations.json，插件运行时下载它。
+# 需要 secret TRANSLATE_API_KEY（Google AI Studio 的 Gemini API key）。
+# 可选仓库变量：TRANSLATE_MODEL（指定模型）、TRANSLATE_ENDPOINT（换用其他兼容 OpenAI 格式的服务）。
+name: Translate
+
+on:
+  # 每天北京时间 09:30（UTC 01:30）。额度用完时下次继续；首次全量翻译可手动多运行几次。
+  schedule:
+    - cron: "30 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: translate
+  cancel-in-progress: false
+
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Translate new or changed entries
+        env:
+          TRANSLATE_API_KEY: ${{ secrets.TRANSLATE_API_KEY }}
+          TRANSLATE_MODEL: ${{ vars.TRANSLATE_MODEL }}
+          TRANSLATE_ENDPOINT: ${{ vars.TRANSLATE_ENDPOINT }}
+        run: python3 scripts/translate.py
+
+      # 即使翻译中途出错，也保存已完成的部分。
+      - name: Commit if changed
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          [ -f translations.json ] || { echo "No translations.json"; exit 0; }
+          python3 -c "import json; json.load(open('translations.json', encoding='utf-8'))"
+          if git ls-files --error-unmatch translations.json >/dev/null 2>&1 && git diff --quiet -- translations.json; then
+            echo "No changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add translations.json
+          git commit -m "Update main repo translations"
+          for i in 1 2 3; do
+            if git push; then exit 0; fi
+            git pull --rebase
+          done
+          exit 1
