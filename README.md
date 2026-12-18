@@ -6,6 +6,18 @@
 
 Dalamud 运行在游戏进程 `ffxiv_dx11.exe` 里。加速器按进程接管流量，所以 Dalamud 访问 GitHub 的请求也会被送到国内节点，经常失败。在进程内部绕不开加速器，只能把请求交给进程外的一个代理出口。
 
+## 安装
+
+在卫月的 `/xlsettings` → 实验性 → 自定义插件仓库里添加：
+
+```
+https://raw.githubusercontent.com/FlamencoL/FFXIVDalamudPlugins/main/pluginmaster.json
+```
+
+保存后，在 `/xlplugins` 里搜索 PluginRepoProxy 安装。
+
+这个插件源本身也在 GitHub 上。如果开着加速器时连首次安装都失败，可以先关掉加速器装好；或者从本仓库的 Releases 下载 `PluginRepoProxy.zip`，解压后作为开发插件加载。装好之后，它自己的更新也会经过中转程序。
+
 ## 做了什么
 
 - **只接管 Dalamud 的两类 HttpClient**（通过反射替换，不用 Harmony）：
@@ -31,6 +43,19 @@ Dalamud 运行在游戏进程 `ffxiv_dx11.exe` 里。加速器按进程接管流
 - `PluginRepoProxy-latest-zip-<commit>`：DalamudPackager 打包的 `latest.zip`。
 
 CI 使用 goatcorp 公开发布的 Dalamud 作为编译引用，它的版本与卫月相同（15.0.4.3）。
+
+### 发布新版本
+
+推送 `v` 开头的四位版本标签，例如：
+
+```powershell
+git tag v0.2.0.1
+git push origin v0.2.0.1
+```
+
+CI 会用标签里的版本号编译（插件和中转程序同一版本），把 `latest.zip` 和清单条目发布到插件源仓库 [FlamencoL/FFXIVDalamudPlugins](https://github.com/FlamencoL/FFXIVDalamudPlugins)，并在本仓库创建 Release。版本号必须比上一次大，卫月才会提示更新。
+
+发布到插件源需要本仓库有 secret `PLUGIN_REPO_DEPLOY_KEY`：插件源仓库 Deploy key（勾选写权限）的私钥。
 
 中转程序用 NativeAOT 编译成独立的 exe，不依赖 .NET 运行时。编译插件时会自动发布到输出目录的 `relay\` 里，并一起打进 `latest.zip`。
 

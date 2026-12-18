@@ -1,5 +1,5 @@
 {
-  "Author": "FlamencoL",
+  "Author": "Flamenco",
   "RepoUrl": "https://github.com/FlamencoL/PluginRepoProxy",
   "Name": "PluginRepoProxy",
   "Punchline": "让插件仓库的 GitHub 请求走本机代理，绕开加速器。",

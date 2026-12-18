@@ -1,16 +1,24 @@
-# Builds the plugin on every push / PR and uploads it as a workflow artifact.
+# 推送到 main / 提交 PR：编译并检查，产物上传到本次运行的 Artifacts。
+# 推送 v 开头的四位版本标签（如 v0.2.0.0）：
+#   用标签里的版本号编译（插件和中转程序同一版本），
+#   发布到插件源仓库 FlamencoL/FFXIVDalamudPlugins（latest.zip + pluginmaster.json 条目），
+#   并在本仓库创建 GitHub Release。
+# 也可以在 Actions 页面手动 "Run workflow"（只编译）。
 #
-# Reference assemblies: goatcorp's public Dalamud build. It is the same assembly version as the
-# CN fork (15.0.4.3 at the time of writing), so the public API matches; the CN-specific internals
-# are only reached through reflection at runtime, never at compile time.
+# 编译引用：goatcorp 公开发布的 Dalamud。它与卫月的程序集版本相同（写作时都是 15.0.4.3），
+# 公开 API 一致；卫月特有的内部字段只在运行时通过反射访问，编译时用不到。
 
 name: Build
 
 on:
   push:
     branches: [ "main" ]
+    tags: [ "v*" ]
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write # 创建 Release
 
 env:
   DOTNET_VERSION: "10.0.x"
@@ -18,10 +26,8 @@ env:
   PLUGIN_PROJECT: "PluginRepoProxy/PluginRepoProxy.csproj"
   PLUGIN_NAME: "PluginRepoProxy"
 
-permissions:
-  contents: read
-
 jobs:
+  # ---------------- 编译（NativeAOT 中转程序必须在 Windows 上编译）----------------
   build:
     runs-on: windows-latest
     steps:
@@ -44,11 +50,20 @@ jobs:
           Write-Host "Dalamud reference version: $ver"
           "DALAMUD_HOME=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append
 
+      # v 标签：用标签里的版本号（卫月靠版本号变大判断有更新）。插件和中转程序必须同版本，
+      # 命令行传入的 Version 会一并传给中转程序的发布。
       - name: Build
         shell: pwsh
         run: |
-          # Also publishes the NativeAOT relay into the plugin's relay\ folder (see PluginRepoProxy.csproj).
-          dotnet build $env:PLUGIN_PROJECT -c Release --nologo
+          $buildArgs = @()
+          if ($env:GITHUB_REF -like 'refs/tags/v*') {
+            $version = $env:GITHUB_REF_NAME.Substring(1)
+            if ($version -notmatch '^\d+\.\d+\.\d+\.\d+$') { throw "标签必须是四位版本号，例如 v0.2.0.0，实际：$env:GITHUB_REF_NAME" }
+            Write-Host "正式版：$version"
+            $buildArgs += "-p:Version=$version"
+          }
+          # 同时把 NativeAOT 中转程序发布到插件输出目录的 relay\（见 PluginRepoProxy.csproj）
+          dotnet build $env:PLUGIN_PROJECT -c Release --nologo @buildArgs
           if ($LASTEXITCODE -ne 0) { throw "Build failed" }
 
       - name: Locate output
@@ -61,29 +76,32 @@ jobs:
           if (-not $dll) { throw "$env:PLUGIN_NAME.dll not found" }
           $zip = Get-ChildItem -Path PluginRepoProxy/bin -Recurse -Filter latest.zip |
                  Sort-Object LastWriteTime -Descending | Select-Object -First 1
-          Write-Host "dll dir: $($dll.Directory.FullName)"
-          Write-Host "zip:     $($zip.FullName)"
+          if (-not $zip) { throw "latest.zip not found" }
+          $manifest = Join-Path $zip.Directory.FullName "$env:PLUGIN_NAME.json"
+          if (-not (Test-Path $manifest)) { throw "packaged manifest not found: $manifest" }
+          Write-Host "dll dir:  $($dll.Directory.FullName)"
+          Write-Host "zip:      $($zip.FullName)"
+          Write-Host "manifest: $manifest"
+          Get-Content $manifest
           "dir=$($dll.Directory.FullName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           "zip=$($zip.FullName)"           | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "manifest=$manifest"             | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
       - name: Verify relay is shipped
         shell: pwsh
         run: |
           $exe = Join-Path "${{ steps.out.outputs.dir }}" "relay/PluginRepoProxy.Relay.exe"
           if (-not (Test-Path $exe)) { throw "relay exe missing from output: $exe" }
-          Write-Host ("relay exe: {0:N0} bytes" -f (Get-Item $exe).Length)
+          Write-Host ("relay exe: {0:N0} bytes, version {1}" -f (Get-Item $exe).Length, (Get-Item $exe).VersionInfo.FileVersion)
 
-          $zip = "${{ steps.out.outputs.zip }}"
-          if ($zip) {
-            Add-Type -AssemblyName System.IO.Compression.FileSystem
-            $entries = [IO.Compression.ZipFile]::OpenRead($zip).Entries.FullName
-            Write-Host "latest.zip entries:"; $entries | ForEach-Object { Write-Host "  $_" }
-            if (-not ($entries | Where-Object { $_ -match 'relay[\\/]PluginRepoProxy\.Relay\.exe$' })) {
-              throw "relay exe missing from latest.zip"
-            }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $entries = [IO.Compression.ZipFile]::OpenRead("${{ steps.out.outputs.zip }}").Entries.FullName
+          Write-Host "latest.zip entries:"; $entries | ForEach-Object { Write-Host "  $_" }
+          if (-not ($entries | Where-Object { $_ -match 'relay[\\/]PluginRepoProxy\.Relay\.exe$' })) {
+            throw "relay exe missing from latest.zip"
           }
 
-      # Unpacked build: point Dalamud's dev plugin path at PluginRepoProxy.dll after extracting.
+      # 解压后就是开发插件目录：在卫月的开发插件路径里指向其中的 PluginRepoProxy.dll。
       - name: Upload plugin (dev plugin folder)
         uses: actions/upload-artifact@v4
         with:
@@ -95,10 +113,119 @@ jobs:
             ${{ steps.out.outputs.dir }}/relay/**
           if-no-files-found: error
 
-      # Packaged build as produced by DalamudPackager (for a future plugin repo / release).
-      - name: Upload plugin (packaged zip)
-        if: steps.out.outputs.zip != ''
+      # DalamudPackager 的打包结果：latest.zip + 清单，供发布步骤使用。
+      - name: Upload package
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ env.PLUGIN_NAME }}-latest-zip-${{ github.sha }}
-          path: ${{ steps.out.outputs.zip }}
+          name: package
+          path: |
+            ${{ steps.out.outputs.zip }}
+            ${{ steps.out.outputs.manifest }}
+          if-no-files-found: error
+
+  # ---------------- 发布到插件源仓库（只在 v 标签时）----------------
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      # 插件源仓库：存放 pluginmaster.json 和插件压缩包，玩家订阅它
+      PLUGIN_REPO: FlamencoL/FFXIVDalamudPlugins
+      PLUGIN_REPO_BRANCH: main
+
+    steps:
+      - name: 下载打包结果
+        uses: actions/download-artifact@v4
+        with:
+          name: package
+          path: package
+
+      - name: 检查 Deploy key
+        env:
+          KEY: ${{ secrets.PLUGIN_REPO_DEPLOY_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::本仓库缺少 secret PLUGIN_REPO_DEPLOY_KEY（插件源仓库的 Deploy key 私钥，需有写权限）"
+            exit 1
+          fi
+
+      - name: 拉取插件源仓库
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ env.PLUGIN_REPO }}
+          ref: ${{ env.PLUGIN_REPO_BRANCH }}
+          # 插件源仓库的 Deploy key 私钥（公钥在插件源仓库的 Deploy keys 里，需勾选 Allow write access）
+          ssh-key: ${{ secrets.PLUGIN_REPO_DEPLOY_KEY }}
+          path: plugin-repo
+
+      # 打包工具生成的清单（版本号、API 版本等）+ 下载链接 = pluginmaster.json 里这个插件的条目。
+      # 已有同名插件就原地替换，没有就追加，不影响其他插件。
+      - name: 更新插件源
+        run: |
+          test -f package/latest.zip && test -f package/$PLUGIN_NAME.json || { echo "找不到打包产物"; ls -la package; exit 1; }
+
+          mkdir -p plugin-repo/plugins/$PLUGIN_NAME
+          cp package/latest.zip plugin-repo/plugins/$PLUGIN_NAME/latest.zip
+
+          URL="https://raw.githubusercontent.com/$PLUGIN_REPO/$PLUGIN_REPO_BRANCH/plugins/$PLUGIN_NAME/latest.zip"
+          # 去掉可能存在的 UTF-8 BOM，否则 jq 解析失败
+          ENTRY=$(sed '1s/^\xEF\xBB\xBF//' package/$PLUGIN_NAME.json | jq -c --arg url "$URL" --argjson t "$(date +%s)" \
+            '. + {DownloadLinkInstall: $url, DownloadLinkUpdate: $url, DownloadLinkTesting: $url, LastUpdate: $t}')
+          echo "$ENTRY" | jq .
+
+          MASTER=plugin-repo/pluginmaster.json
+          [ -f $MASTER ] || echo '[]' > $MASTER
+          jq --argjson e "$ENTRY" \
+            'if any(.[]; .InternalName == $e.InternalName)
+             then map(if .InternalName == $e.InternalName then $e else . end)
+             else . + [$e] end' $MASTER > /tmp/master.json
+          mv /tmp/master.json $MASTER
+          cat $MASTER
+
+      # 其他插件的发布可能同时在推送插件源，推送被拒时先变基再重试。
+      - name: 推送插件源
+        working-directory: plugin-repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "$PLUGIN_NAME $GITHUB_REF_NAME"
+          for i in 1 2 3; do
+            if git push; then exit 0; fi
+            echo "推送被拒，变基后重试（第 $i 次）"
+            git pull --rebase origin $PLUGIN_REPO_BRANCH
+          done
+          echo "推送插件源失败"
+          exit 1
+
+  # ---------------- GitHub Release（只在 v 标签时）----------------
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: 下载打包结果
+        uses: actions/download-artifact@v4
+        with:
+          name: package
+          path: package
+
+      # 同名 Release 已存在（如重新打同一个标签）时，覆盖附件，并确保它是已发布状态：
+      # 标签被删除时 GitHub 会把对应的 Release 变成草稿，重新打标签后要重新发布
+      - name: 发布 Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ZIP=$PLUGIN_NAME.zip
+          cp package/latest.zip "$ZIP"
+
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$ZIP" --clobber
+            gh release edit "$GITHUB_REF_NAME" --draft=false --tag "$GITHUB_REF_NAME"
+          else
+            gh release create "$GITHUB_REF_NAME" "$ZIP" \
+              --title "$PLUGIN_NAME $GITHUB_REF_NAME" \
+              --notes "- 通过插件源订阅安装：在卫月的第三方库里添加 https://raw.githubusercontent.com/FlamencoL/FFXIVDalamudPlugins/main/pluginmaster.json
+          - $ZIP 为同版本的插件包（含中转程序 relay\\PluginRepoProxy.Relay.exe）。"
+          fi
