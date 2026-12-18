@@ -164,15 +164,7 @@ internal sealed class ConfigWindow : Window
 
         ImGui.TextUnformatted("启动方式：");
         ImGui.SameLine();
-        if (ImGui.RadioButton("由系统代为启动（推荐）", cfg.RelayLaunch == RelayLaunchMode.ViaSystem))
-        {
-            cfg.RelayLaunch = RelayLaunchMode.ViaSystem;
-            plugin.SaveAndApply(reloadRepos: false);
-            relay.Restart();
-        }
-
-        ImGui.SameLine();
-        if (ImGui.RadioButton("直接启动", cfg.RelayLaunch == RelayLaunchMode.Direct))
+        if (ImGui.RadioButton("直接启动（推荐）", cfg.RelayLaunch == RelayLaunchMode.Direct))
         {
             cfg.RelayLaunch = RelayLaunchMode.Direct;
             plugin.SaveAndApply(reloadRepos: false);
@@ -180,7 +172,18 @@ internal sealed class ConfigWindow : Window
         }
 
         if (ImGui.IsItemHovered())
-            ImGui.SetTooltip("直接启动时，中转程序是游戏的子进程。有的加速器会连子进程一起接管，那时请改回“由系统代为启动”。");
+            ImGui.SetTooltip("中转程序作为游戏的子进程启动。启动快，也不容易被安全软件误报。");
+
+        ImGui.SameLine();
+        if (ImGui.RadioButton("由系统代为启动", cfg.RelayLaunch == RelayLaunchMode.ViaSystem))
+        {
+            cfg.RelayLaunch = RelayLaunchMode.ViaSystem;
+            plugin.SaveAndApply(reloadRepos: false);
+            relay.Restart();
+        }
+
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip("通过系统（WMI）启动，中转程序不是游戏的子进程。\n有的加速器会连游戏的子进程一起接管：测试时经代理失败，或请求记录一直显示“回退”，就改用这个方式。");
 
         ImGui.SetNextItemWidth(120);
         ImGui.InputInt("端口", ref relayPort, 0);

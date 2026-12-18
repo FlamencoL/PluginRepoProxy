@@ -13,12 +13,20 @@ public enum ExitMode
     CustomProxy,
 }
 
+// Saved as numbers in the config file: do not reorder.
 public enum RelayLaunchMode
 {
-    /// <summary>Started via WMI, so the game is not its parent process.</summary>
+    /// <summary>
+    /// Started via WMI, so the game is not its parent process. For accelerators that also capture
+    /// the game's child processes.
+    /// </summary>
     ViaSystem,
 
-    /// <summary>Started directly by the plugin, as a child of the game process.</summary>
+    /// <summary>
+    /// Started directly by the plugin, as a child of the game process. Default: faster, and less
+    /// likely to be flagged by security software. Works with accelerators that only capture the
+    /// game process itself (verified with 迅游).
+    /// </summary>
     Direct,
 }
 
@@ -35,7 +43,7 @@ public sealed class Configuration : IPluginConfiguration
     /// <summary>Port the built-in relay listens on (127.0.0.1 only).</summary>
     public int RelayPort { get; set; } = 47891;
 
-    public RelayLaunchMode RelayLaunch { get; set; } = RelayLaunchMode.ViaSystem;
+    public RelayLaunchMode RelayLaunch { get; set; } = RelayLaunchMode.Direct;
 
     /// <summary>Custom proxy: http://host:port, socks5://host:port. user:pass@ is supported.</summary>
     public string ProxyUrl { get; set; } = "http://127.0.0.1:7890";
