@@ -9,6 +9,10 @@
 
 国服译名对照表：
 - Duty Finder = 任务搜索器
+- Duty = 副本（单独出现时；Duty Finder 仍译为任务搜索器）
+- Minion = 宠物
+- World Visit = 跨界传送
+- Facewear = 面饰
 - Retainer = 雇员
 - Hotbar = 热键栏
 - Glamour = 投影
