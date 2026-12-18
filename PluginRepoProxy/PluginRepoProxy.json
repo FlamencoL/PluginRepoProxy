@@ -1,6 +1,7 @@
 {
   "Author": "Flamenco",
   "RepoUrl": "https://github.com/FlamencoL/PluginRepoProxy",
+  "IconUrl": "https://raw.githubusercontent.com/FlamencoL/FFXIVDalamudPlugins/main/plugins/PluginRepoProxy/icon.png",
   "Name": "PluginRepoProxy",
   "Punchline": "让插件仓库和插件下载绕开加速器。",
   "Description": "让卫月的插件仓库和插件下载请求经自带的中转程序绕开加速器。附带主库插件简介中文机翻。",

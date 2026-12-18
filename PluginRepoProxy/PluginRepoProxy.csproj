@@ -32,6 +32,12 @@
                       GlobalPropertiesToRemove="Platform;PlatformTarget" />
   </ItemGroup>
 
+  <!-- 插件图标：复制到输出目录的 images/icon.png，本地开发版加载时卫月从这里读取；
+       插件源里显示的图标由 PluginRepoProxy.json 的 IconUrl 指定，发布时 workflow 会把它复制到插件源仓库 -->
+  <ItemGroup>
+    <Content Include="images\icon.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- Runs inside CoreBuild, i.e. before DalamudPackager zips the output after Build. -->
   <Target Name="PublishRelay" AfterTargets="CopyFilesToOutputDirectory">
     <PropertyGroup>
