@@ -36,7 +36,7 @@
     },
     "Description": {
       "Original": "Shows the date when you acquired:\n- Achievements\n- Quests\n- Duties\n- Levels\n- Fish\n- Sightseeing Log Entries\n- Glasses\n- Minions\n- Mounts\n- Orchestrion Rolls\n- Fashion Accessories\nAnd More!",
-      "Translated": "显示你获得以下内容的日期：\n- 成就\n- 任务\n- 任务搜索器\n- 等级\n- 鱼类\n- 探索笔记条目\n- 眼镜\n- 萌宠\n- 坐骑\n- 乐谱\n- 时尚配饰\n以及更多！"
+      "Translated": "显示你获取以下内容时的日期：\n- 成就\n- 任务\n- 副本\n- 等级\n- 鱼类\n- 探索笔记条目\n- 眼镜\n- 宠物\n- 坐骑\n- 管弦乐琴乐谱\n- 时尚配饰\n以及更多！"
     }
   },
   "AcrylicXIV": {
@@ -282,7 +282,7 @@
     },
     "Description": {
       "Original": "Adds additional features to the duty recorder and automatically starts it in most instances.",
-      "Translated": "为任务录像添加额外功能，并在大多数副本中自动启动。"
+      "Translated": "为任务录像添加额外功能，并在大多数副本中自动开始录制。"
     }
   },
   "ARealmReorganized": {
@@ -388,11 +388,11 @@
   "BackseatDriver": {
     "Punchline": {
       "Original": "Easily get general and role-specific hints in duties.",
-      "Translated": "在任务中轻松获取通用及职业相关的提示。"
+      "Translated": "在副本中轻松获取通用及职业专属提示。"
     },
     "Description": {
       "Original": "No more frantic googling in duties. Use to get general and role-specific duty hints straight in the chat window.",
-      "Translated": "在任务中无需再疯狂搜索攻略。使用此插件可在聊天栏直接获取通用及职业相关的任务提示。"
+      "Translated": "无需在副本中手忙脚乱地搜索攻略。使用此插件可直接在聊天窗口获取通用及职业专属的副本提示。"
     }
   },
   "BardicMemory": {
@@ -474,11 +474,11 @@
   "BetterMinionRoulette": {
     "Punchline": {
       "Original": "Choose which minions show up in the minion roulette",
-      "Translated": "自定义哪些宠物会出现在随机宠物中。"
+      "Translated": "选择哪些宠物会出现在宠物随机召唤中"
     },
     "Description": {
       "Original": "Allows any number of minions to be enabled for the minion roulette, instead of having to choose between the \"up to 30\" and \"EVERYTHING\" modes supported by the game.",
-      "Translated": "允许为随机宠物启用任意数量的宠物，而无需在游戏原生支持的“最多 30 个”和“全部”模式之间做出选择。"
+      "Translated": "允许在宠物随机召唤中启用任意数量的宠物，而不必在游戏支持的“最多30只”和“全部”模式之间进行选择。"
     }
   },
   "BetterMountRoulette": {
@@ -498,7 +498,7 @@
     },
     "Description": {
       "Original": "Filter the party finder better.\n\nAll vanilla filtering is available, plus:\n\n- Create filter presets to easily switch between\n- Whitelist/blacklist specific duties and categories\n- Add character names to hide PFs from\n- Remove PFs above maximum item level\n- Filter on item level range\n- Filter on multiple jobs and slots (ex. MCH + GNB available)",
-      "Translated": "更好地过滤招募板。\n\n包含所有原版过滤功能，此外还有：\n\n- 创建过滤预设以便轻松切换\n- 对特定任务和类别进行白名单/黑名单管理\n- 添加角色名称以屏蔽其招募信息\n- 移除超出最高物品等级的招募\n- 按物品等级范围过滤\n- 按多个特职和位置过滤（例如：机工士 + 绝枪战士可用）"
+      "Translated": "更好地筛选招募板。\n\n支持所有原版筛选条件，外加：\n\n- 创建筛选预设以轻松切换\n- 白名单/黑名单特定的副本和分类\n- 添加要屏蔽其招募的角色名\n- 移除超过最高物品等级的招募\n- 按物品等级范围筛选\n- 按多个特职和位置筛选（例如：可使用机工士 + 绝枪战士）"
     }
   },
   "BetterPlaytime": {
@@ -858,7 +858,7 @@
     },
     "Description": {
       "Original": "Collections provides an interface to track, discover and interact with your Collections in game.\nIntegrates with Glamour systems (Preview, Create Sets, Glamour Plates).\nSupports: Glamour, Mounts, Minions, Emotes, Hairstyles, Triple Triad, Blue Mage, Bardings, Framer Kits, Orchestrions, Outfits, Fashion Accessories, Facewear.",
-      "Translated": "Collections 提供了一个游戏内界面，用于追踪、发现和与你的收藏互动。\n与投影系统集成（预览、创建套装、投影模板）。\n支持：投影、坐骑、宠物、动作、发型、九宫幻卡、青魔法师、陆行鸟装甲、名片构件、乐谱、服装、时尚配饰、面饰。"
+      "Translated": "Collections 提供了一个界面，用于在游戏中追踪、发现和交互你的收藏。\n与投影系统集成（预览、创建配装、投影模板）。\n支持：投影、坐骑、宠物、动作、发型、九宫幻卡、青魔法师、陆行鸟装甲、名片素材、管弦乐琴乐谱、服装、时尚配饰、面饰。"
     }
   },
   "CollectorsAnxiety": {
@@ -924,17 +924,17 @@
   "Congratulations": {
     "Punchline": {
       "Original": "Get aurally rewarded when you get commended on duties.",
-      "Translated": "在任务中获得赞赏时获得听觉奖励。"
+      "Translated": "当你在副本中获得赞时获得声音奖励。"
     },
     "Description": {
       "Original": "Get aurally rewarded when you get commended on duties.\n\nComes with default sounds for when you get commended by 1/3, 2/3, 3/3 or all seven members of the duty you were in, but you can set custom sounds for each type of trigger by opening /congratsconfig.\n\nThe fractioned values are in relation to how many of those members could commend you (i.e. excluding those that were in your party before joining the duty).",
-      "Translated": "在任务中获得玩家赞赏时播放音效。\n\n内置了获得 1/3、2/3、3/3 或全队七人赞赏时的默认音效，你也可以通过输入 /congratsconfig 打开设置，为每种触发条件自定义音效。\n\n分数比例是基于可为你点赞的成员数量计算的（即排除了进入任务前就在你小队中的成员）。"
+      "Translated": "当你在副本中获得赞时获得声音奖励。\n\n内置默认音效，分别对应获得副本中 1/3、2/3、3/3 或全部七名成员的点赞，你也可以通过打开 /congratsconfig 为每种触发类型设置自定义音效。\n\n分数值与可以为你点赞的成员数量有关（即排除加入副本前就在你小队中的成员）。"
     }
   },
   "ContactsTracker": {
     "Punchline": {
       "Original": "Help you record duty and who you met.",
-      "Translated": "帮助你记录任务信息以及遇到的玩家。"
+      "Translated": "帮助你记录副本以及你遇到的人。"
     },
     "Description": {
       "Original": "Remember to change setting according to your need.\nUse the Settings button to enter analyze window.",
@@ -1364,41 +1364,41 @@
   "DutyLootPreview": {
     "Punchline": {
       "Original": "Preview duty loot before it drops.",
-      "Translated": "在任务掉落前预览战利品。"
+      "Translated": "在掉落前预览副本战利品。"
     },
     "Description": {
       "Original": "Preview duty loot before it drops.",
-      "Translated": "在任务掉落前预览战利品。"
+      "Translated": "在掉落前预览副本战利品。"
     }
   },
   "DutyPusher": {
     "Punchline": {
       "Original": "Push notify to your device when your duty is ready",
-      "Translated": "当任务排队成功时向你的设备发送推送通知"
+      "Translated": "当你的任务准备就绪时推送到你的设备进行通知"
     },
     "Description": {
       "Original": "You can use this plugin to push notify to your device when your duty is ready",
-      "Translated": "你可以使用此插件在任务排队成功时向你的设备发送推送通知"
+      "Translated": "你可以使用此插件在你的任务准备就绪时推送到你的设备进行通知"
     }
   },
   "DutySpeed": {
     "Punchline": {
       "Original": "Track your duty completion speeds with ease.",
-      "Translated": "轻松追踪你的任务完成速度。"
+      "Translated": "轻松追踪你的副本完成速度。"
     },
     "Description": {
       "Original": "A simple speedrun timer for FFXIV duties.",
-      "Translated": "一个简单的FFXIV任务竞速计时器。"
+      "Translated": "一个用于 FFXIV 副本的简单竞速计时器。"
     }
   },
   "DutyTracker": {
     "Punchline": {
       "Original": "Track some duty info.",
-      "Translated": "追踪部分任务信息。"
+      "Translated": "追踪一些副本信息。"
     },
     "Description": {
       "Original": "Track some duty info. /dt open the menu",
-      "Translated": "追踪部分任务信息。使用 /dt 打开菜单"
+      "Translated": "追踪一些副本信息。使用 /dt 打开菜单"
     }
   },
   "DynamicUIScaling": {
@@ -1678,7 +1678,7 @@
     },
     "Description": {
       "Original": "Color your FC's tag or the entire nameplate if they are in your FC or other specified FCs.\nWorks using Lodestone data, so it can continue working inside duties as well as on different servers!",
-      "Translated": "当部队成员或指定部队的成员在场时，为他们的部队标签或整个名字板着色。\n使用 Lodestone 数据，因此在副本内或跨服时也能正常工作！"
+      "Translated": "如果你的部队成员或其他指定的部队成员在你的部队中，为其部队标签或整个名牌着色。\n使用 Lodestone 数据运作，因此在副本内部以及不同服务器上也能继续工作！"
     }
   },
   "FFXIV.Venues.Directory": {
@@ -1958,7 +1958,7 @@
     },
     "Description": {
       "Original": "Allows you to save/load/share graphics setting presets (based on your System Configuration menu) at any time, including when triggered by events like entering a battle, cutscene, duty, gpose, and more. Also supports conditions like loading into a city or foray areas.",
-      "Translated": "允许你随时保存/加载/分享图形设置预设（基于系统设置菜单），包括由进入战斗、过场动画、任务、拍照模式等事件触发时。同时也支持加载进入主城或探索区域等条件。"
+      "Translated": "允许你随时保存/加载/分享图形设置预设（基于系统设置菜单），包括在进入战斗、过场动画、副本、拍照模式等事件触发时自动切换。同时也支持加载到主城或探索区域等条件。"
     }
   },
   "Gratis": {
@@ -2168,7 +2168,7 @@
     },
     "Description": {
       "Original": "Never has it been that easy to finish your hunting log. \n\n+ List of monsters in the same location based on Rank\n+ Clickable coords to open your map on that exact location\n+ Clickable dungeon name to open your duty finder\n+ Easy to switch between Grand Company and Jobs\n+ Automatic selection based on current job",
-      "Translated": "完成讨伐笔记从未如此简单。\n\n+ 基于等级列出同一地点的怪物\n+ 可点击坐标以在地图上打开该精确位置\n+ 可点击副本名称以打开任务搜索器\n+ 轻松切换大国防联军和职业\n+ 基于当前职业自动选择"
+      "Translated": "完成狩猎笔记从未如此简单。\n\n+ 基于等级显示同一地点的怪物列表\n+ 可点击坐标以在地图上显示该位置\n+ 可点击副本名称以打开任务搜索器\n+ 可轻松切换大国防联军和特职\n+ 基于当前特职自动选择"
     }
   },
   "HybridCamera": {
@@ -2234,11 +2234,11 @@
   "InventoryTools": {
     "Punchline": {
       "Original": "Get organized in FFXIV, easily locate/show where to sort items, plan your crafting, and search for mobs, duties, airships, and submarines!",
-      "Translated": "让你的FFXIV物品管理井井有条，轻松定位/显示物品存放位置、规划制作，并搜索怪物、任务、飞空艇和潜水艇！"
+      "Translated": "在FFXIV中保持井井有条，轻松定位/显示物品整理位置，规划制作，并搜索怪物、副本、飞空艇和潜水艇！"
     },
     "Description": {
       "Original": "Allagan Tool's primary purpose is to keep track of items across your characters/retainers/free company. With it's filter system you'll never lose track of items or not know where they should be sorted.\n\nWhile this is it's primary purpose, it has quite an exhaustive list of other features including:\n\t- Craft planning\n\t- Market board integration\n\t- Item highlighting in inventories when searching/sorting and picking ingredients for crafts\n\t- Item window that includes vendor and source information among other things\n\t- Duty/mob/airship/submarine windows that are fully searchable\n\t- A filtering system that lets you setup complex searches for specific items \n\t- Tooltip integration that'll let you see where the items are on hover",
-      "Translated": "Allagan Tool 的主要目的是追踪你所有角色/雇员/部队仓库中的物品。通过其筛选系统，你再也不会弄丢物品或不知道该把它们存放在哪里。\n\n除了这一主要功能外，它还包含了一系列详尽的其他功能，包括：\n\t- 制作规划\n\t- 市场布告板集成\n\t- 在搜索/整理物品及选取制作材料时，高亮显示背包中的物品\n\t- 包含商店售卖信息和来源信息等内容的物品窗口\n\t- 可完全搜索的任务/怪物/飞空艇/潜水艇窗口\n\t- 一个允许你设置复杂搜索条件的筛选系统\n\t- 悬浮提示集成，让你在鼠标悬停时即可查看物品位置"
+      "Translated": "Allagan Tool的主要目的是追踪你所有角色/雇员/部队仓库中的物品。通过其筛选系统，你将永远不会丢失物品，也不会不知道它们应该存放在哪里。\n\n虽然这是它的主要目的，但它还包含了一系列详尽的其他功能，包括：\n\t- 制作规划\n\t- 市场布告板集成\n\t- 在搜索/整理物品或挑选制作材料时，在背包中高亮显示物品\n\t- 包含商店和来源信息等的物品窗口\n\t- 可完全搜索的副本/怪物/飞空艇/潜水艇窗口\n\t- 一个允许你设置复杂搜索以查找特定物品的筛选系统\n\t- 悬浮提示集成，让你在鼠标悬停时查看物品所在位置"
     }
   },
   "IslandWorkshopSearch": {
@@ -2394,11 +2394,11 @@
   "KikoGuide": {
     "Punchline": {
       "Original": "The ultimate guidebook for in-game duties, great for sprouts & doing your daily roulettes!",
-      "Translated": "终极副本指南，非常适合豆芽和进行每日随机任务！"
+      "Translated": "游戏内副本的终极指南，非常适合豆芽及进行每日随机任务时使用！"
     },
     "Description": {
       "Original": "Comprehensive guides for duty content such as Dungeons, Trials and Alliance Raids.\n\nKey features:\n- Automatically open a guide when entering a duty\n- Neat user interface that scales well at small sizes\n- A short-text mode for easier reading & accessibility\n- Anti-spoiler protections by default\n- Built-in guide editor\n- Integrations with your favourite plugins\n& more to come!",
-      "Translated": "针对迷宫挑战、讨伐歼灭战和大型任务等副本内容的综合指南。\n\n主要功能：\n- 进入副本时自动打开指南\n- 界面整洁，在小尺寸下也能良好显示\n- 简短文本模式，方便阅读和辅助功能\n- 默认防剧透保护\n- 内置指南编辑器\n- 与你喜爱的插件集成\n及更多功能！"
+      "Translated": "针对迷宫挑战、讨伐歼灭战和大型任务等副本内容的综合指南。\n\n主要功能：\n- 进入副本时自动打开指南\n- 界面简洁，支持小尺寸缩放\n- 提供短文本模式，方便阅读与辅助功能\n- 默认开启防剧透保护\n- 内置指南编辑器\n- 与你喜爱的插件集成\n& 更多功能敬请期待！"
     }
   },
   "KingdomHeartsPlugin": {
@@ -2484,7 +2484,7 @@
     },
     "Description": {
       "Original": "LootView is a live loot tracker for you and your party, with a permanent history and statistics behind it.\n\nWHAT YOU GET\n\nWorks with every game language: English, Japanese, German and French.\n\n- Live overlay listing every drop with its icon, rarity, quantity, who received it and how long ago.\n- Estimated market value of your haul, priced for your home world through Universalis.\n- Currency drawer beside the overlay with every currency you hold, its cap and the weekly tomestone limit.\n- A banner on screen when another player commends you.\n- Need/Greed panel that appears while rolls are open: time left on every item, each Need, Greed and Pass, who is still deciding, and the winner. Roll Need, Greed or Pass right from the panel, with the game's own loot window kept out of the way.\n- Collectibles you already have (minions, mounts, orchestrion rolls, Triple Triad cards, emotes, hairstyles, portrait frames) are marked on their icon.\n- Detailed item tooltips with item level, jobs, stats, bonuses, materia slots and market price.\n- Loot tables for dungeons, trials and raids - the duty you are in, or any duty you search for.\n- Searchable history you can filter by item name, rarity, zone, high quality and owner.\n- Statistics: rarity breakdown, top zones, daily and hourly activity, play streaks and period-over-period comparisons.\n- Duty tracker recording your runs, clear times, items per run and personal bests.\n- Export to JSON or CSV whenever you want.\n\nGETTING STARTED\n\nType /lv to open the tracker and /lv config for settings. You can also open it from the server info bar.\nRight-click any item to try it on, look it up, copy its name or blacklist it.\nFound a bug or have an idea? Settings > Diagnostics copies a report and opens a GitHub issue for you, or come and talk about it on Discord: https://discord.gg/9kjUjWDBkJ\n\nPRIVACY\n\nYour history is stored locally in your Dalamud configuration folder and is never uploaded. Market prices are looked up from universalis.app and loot tables from garlandtools.org; both requests send only an item or duty ID. Price lookups can be turned off in the settings.",
-      "Translated": "LootView 是一个为你和小队成员提供的实时战利品追踪器，并附带永久历史记录和统计数据。\n\n功能特色\n\n支持所有游戏语言：英语、日语、德语和法语。\n\n- 实时悬浮窗，列出掉落物品的图标、稀有度、数量、获得者及掉落时间。\n- 通过 Universalis 获取你所在服务器的物品市场估价。\n- 悬浮窗旁侧的货币栏，显示你持有的所有货币、上限及周常点数上限。\n- 当其他玩家为你点赞时，屏幕会显示横幅提示。\n- 需求/贪婪面板：在掷骰期间显示，包括每件物品的剩余时间、每个人的需求/贪婪/放弃状态、尚未决定的玩家以及获胜者。可直接在面板上进行需求、贪婪或放弃操作，无需打开游戏自带的战利品窗口。\n- 已拥有的收藏品（宠物、坐骑、管弦乐琴乐谱、九宫幻卡、情感动作、发型、肖像边框）会在图标上进行标记。\n- 详细的物品提示信息，包含物品等级、职业、属性、加成、魔晶石镶嵌孔及市场价格。\n- 副本、讨伐歼灭战和大型任务的掉落列表——包括你当前所在的副本或你搜索的任何副本。\n- 可搜索的历史记录，支持按物品名称、稀有度、区域、高品质和获得者进行筛选。\n- 统计数据：稀有度分布、热门区域、每日/每小时活动、连续游玩记录以及周期性对比。\n- 副本追踪器：记录你的通关次数、通关时间、单次掉落物品数及个人最佳记录。\n- 支持随时导出为 JSON 或 CSV 文件。\n\n快速开始\n\n输入 /lv 打开追踪器，输入 /lv config 打开设置。你也可以通过服务器信息栏打开它。\n右键点击任意物品进行试穿、查询、复制名称或加入黑名单。\n发现 Bug 或有建议？在“设置 > 诊断”中可以复制报告并打开 GitHub Issue，或者加入 Discord 讨论：https://discord.gg/9kjUjWDBkJ\n\n隐私说明\n\n你的历史记录存储在本地的 Dalamud 配置文件夹中，绝不会上传。市场价格查询自 universalis.app，掉落列表来自 garlandtools.org；两次请求仅发送物品 ID 或副本 ID。价格查询功能可在设置中关闭。"
+      "Translated": "LootView 是一个为你和你的小队提供的实时掉落追踪器，并附带永久历史记录和统计功能。\n\n功能特性\n\n支持所有游戏语言：英语、日语、德语和法语。\n\n- 实时悬浮窗，列出每一件掉落物品及其图标、稀有度、数量、获得者以及掉落时间。\n- 通过 Universalis 获取你所在服务器的预估市场价值。\n- 悬浮窗旁侧的货币栏，显示你持有的所有货币、上限及周常神典石限制。\n- 当其他玩家为你点赞时，屏幕上会显示横幅提示。\n- 需求/贪婪面板：在掷骰期间显示，包括每件物品的剩余时间、每个人的需求/贪婪/放弃状态、谁尚未决定以及获胜者。可直接在面板上进行需求、贪婪或放弃操作，无需打开游戏自带的掉落窗口。\n- 已拥有的收藏品（宠物、坐骑、管弦乐琴乐谱、九宫幻卡、动作、发型、肖像边框）会在图标上进行标记。\n- 详细的物品提示信息，包含物品等级、职业、属性、加成、魔晶石镶嵌孔及市场价格。\n- 副本、讨伐歼灭战和大型任务的掉落表——包括你当前所在的副本或你搜索的任何副本。\n- 可搜索的历史记录，支持按物品名称、稀有度、区域、品质和所有者进行筛选。\n- 统计数据：稀有度分布、热门区域、每日及每小时活跃度、连续游玩记录以及周期性对比。\n- 副本追踪器：记录你的通关次数、通关时间、单次掉落物品数量及个人最佳记录。\n- 可随时导出为 JSON 或 CSV 文件。\n\n快速开始\n\n输入 /lv 打开追踪器，输入 /lv config 进入设置。你也可以通过服务器信息栏打开它。\n右键点击任意物品进行试穿、查询、复制名称或加入黑名单。\n发现 Bug 或有建议？在设置 > 诊断中可以复制报告并为你打开 GitHub 问题页面，或者加入 Discord 与我们交流：https://discord.gg/9kjUjWDBkJ\n\n隐私说明\n\n你的历史记录存储在本地的 Dalamud 配置文件夹中，绝不会上传。市场价格查询自 universalis.app，掉落表查询自 garlandtools.org；这两项请求仅发送物品 ID 或副本 ID。价格查询功能可在设置中关闭。"
     }
   },
   "MacroChain": {
@@ -2714,7 +2714,7 @@
     },
     "Description": {
       "Original": "Check where you can obtain a material from monsters, duties, crafting, gathering or where they can be bought from NPCs.",
-      "Translated": "查询材料的获取方式，包括怪物掉落、任务奖励、制作、采集或 NPC 购买。"
+      "Translated": "查看从怪物、副本、制作、采集或 NPC 处获取材料的途径。"
     }
   },
   "MoonbaseOmega": {
@@ -2950,17 +2950,17 @@
   "NOTED": {
     "Punchline": {
       "Original": "Duty-specific notes!",
-      "Translated": "任务专属笔记！"
+      "Translated": "副本专属笔记！"
     },
     "Description": {
       "Original": "Lets you create notes that are linked to specific duties (they will only show during those duties).\nYou can also tie notes to certain jobs so they only appear when on the right job.",
-      "Translated": "允许你创建与特定任务关联的笔记（仅在进行这些任务时显示）。\n你还可以将笔记绑定到特定职业，使其仅在切换到对应职业时显示。"
+      "Translated": "允许你创建与特定副本关联的笔记（仅在进入对应副本时显示）。\n你也可以将笔记绑定到特定职业，使其仅在切换到对应职业时显示。"
     }
   },
   "NotificationMaster": {
     "Punchline": {
       "Original": "Currently supports notifications: chat messages, approaching map flag, duty found, ending of cutscenes, gp restoration, error during logging in, mob has been pulled.",
-      "Translated": "目前支持的通知：聊天消息、接近地图标记、任务已找到、过场动画结束、GP恢复、登录错误、怪物已被开怪。"
+      "Translated": "目前支持的通知：聊天消息、接近地图标记、副本已找到、过场动画结束、GP恢复、登录时出错、怪物已被开怪。"
     },
     "Description": {
       "Original": "Notifies you about various events while your game is minimized.",
@@ -2974,7 +2974,7 @@
     },
     "Description": {
       "Original": "Adds a button on the duty list for /say quests like quest items and emotes have!\n Compatible with all languages and controllers.",
-      "Translated": "在任务列表上为 /say 任务添加一个按钮，就像任务道具和表情动作一样！\n兼容所有语言和手柄。"
+      "Translated": "为 /say 任务添加一个按钮，就像任务物品和表情动作那样！\n支持所有语言和手柄。"
     }
   },
   "NowPlaying": {
@@ -2994,7 +2994,7 @@
     },
     "Description": {
       "Original": "A plugin that uses Ntfy (https://ntfy.sh/) to send mobile push notifications when party members join or leave, or when a duty finder queue is initiated. Forked from PushyFinder.",
-      "Translated": "一个使用 Ntfy (https://ntfy.sh/) 的插件，可在队员加入或离开，或任务搜索器排队成功时发送移动端推送通知。基于 PushyFinder 分支开发。"
+      "Translated": "一个使用 Ntfy (https://ntfy.sh/) 的插件，可在小队成员加入或离开，或任务搜索器排队开始时发送手机推送通知。基于 PushyFinder 分支。"
     }
   },
   "OBSPlugin": {
@@ -3164,7 +3164,7 @@
     },
     "Description": {
       "Original": "Sort your party list according to a series of rules built on top of the game's default system. Allowing you to specify based off Duty Instances and Jobs!",
-      "Translated": "在游戏默认系统的基础上，根据一系列规则对你的小队列表进行排序。允许你根据任务副本和特职进行指定！"
+      "Translated": "在游戏默认系统的基础上，根据一系列规则对小队列表进行排序。允许你根据副本实例和特职进行指定！"
     }
   },
   "Pathfinder": {
@@ -3210,11 +3210,11 @@
   "PetRenamer": {
     "Punchline": {
       "Original": "Give your minions, Carbuncles and Faeries cute nicknames\nand share them with your friends.",
-      "Translated": "为你的宠物、宝石兽和仙女起可爱的昵称，并与朋友分享。"
+      "Translated": "为你的宠物、宝石兽和仙女起可爱的昵称，\n并与你的朋友分享。"
     },
     "Description": {
       "Original": "Give your minions, Carbuncles and Faeries cute nicknames\nand share them with your friends.",
-      "Translated": "为你的宠物、宝石兽和仙女起可爱的昵称，并与朋友分享。"
+      "Translated": "为你的宠物、宝石兽和仙女起可爱的昵称，\n并与你的朋友分享。"
     }
   },
   "PetScale": {
@@ -3374,13 +3374,13 @@
     },
     "Description": {
       "Original": "A plugin that uses Pushover (https://pushover.net), Discord, SimplePush (http://simplepush.io), or Ntfy (https://ntfy.sh) to send mobile push notifications when party members join or leave, or when a duty finder queue is initiated.",
-      "Translated": "该插件使用 Pushover (https://pushover.net)、Discord、SimplePush (http://simplepush.io) 或 Ntfy (https://ntfy.sh) 发送移动端推送通知，以便在队员加入或离开，或任务搜索器匹配成功时收到提醒。"
+      "Translated": "一个使用 Pushover (https://pushover.net)、Discord、SimplePush (http://simplepush.io) 或 Ntfy (https://ntfy.sh) 的插件，可在小队成员加入或离开，或任务搜索器排队开始时发送移动端推送通知。"
     }
   },
   "PvPAnnouncer": {
     "Punchline": {
       "Original": "Do you want an announcer in your PvP matches, PvE duties, field operations, etc? Metem, the Scions, and more folks have offered their voice!",
-      "Translated": "想要在 PvP 比赛、PvE 任务、战场等场景中拥有播报员吗？梅特姆、拂晓血盟成员以及更多角色已献声！"
+      "Translated": "想要在 PvP 比赛、PvE 副本、战场等场景中拥有播音员吗？梅特、拂晓血盟成员以及更多角色已献声！"
     },
     "Description": {
       "Original": "This plugin lets NPCs react to your gameplay. It uses existing character voicelines and recontextualizes them with a bit of comedic timing.",
@@ -3434,7 +3434,7 @@
     },
     "Description": {
       "Original": "Explore quests and their rewards.\n- Search for quest names or their rewards, including instances,\n  beast tribes, minions, etc.\n- See an interactive map of quest requirements and unlocks.\n- Open a quest info window even for quests you haven't completed.\n- Open quest starting locations on the map or open quests in the journal.\n\nIcons: treasure map by Anthony Ledoux from the Noun Project and\nlocked book by Anthony Ledoux from the Noun Project",
-      "Translated": "探索任务及其奖励。\n- 搜索任务名称或其奖励，包括副本、蛮族、宠物等。\n- 查看任务需求和解锁条件的交互式地图。\n- 即使是未完成的任务，也能打开任务信息窗口。\n- 在地图上打开任务起始位置，或在任务日志中打开任务。\n\n图标：来自 Noun Project 的 Anthony Ledoux 设计的藏宝图和锁定的书"
+      "Translated": "探索任务及其奖励。\n- 搜索任务名称或其奖励，包括副本、蛮族、宠物等。\n- 查看任务需求和解锁条件的交互式地图。\n- 即使是未完成的任务也能打开任务信息窗口。\n- 在地图上打开任务起始位置或在任务日志中打开任务。\n\n图标：来自 Noun Project 的 Anthony Ledoux 设计的藏宝图和锁定的书"
     }
   },
   "QuestShare": {
@@ -3764,7 +3764,7 @@
     },
     "Description": {
       "Original": "Lets you use the mouse wheel to switch tabs (like LB/RB on controllers do).\n\nThe following windows are supported and can be toggled individually:\n\n- Aether Currents\n- Armoury Chest\n- Bait & Tackle\n- Blue Magic Spellbook\n- Character\n- Character -> Classes/Jobs\n- Character -> Reputation\n- Chocobo Saddlebag\n- Client List (via /timers)\n- Companion\n- Currency\n- Facewear\n- Fashion Accessories\n- Field Records\n- Fish Guide\n- Glamour Dresser (scrolls pages, not tabs)\n- Gold Saucer -> Card List\n- Gold Saucer -> Decks -> Edit Deck\n- Gold Saucer -> Lord of Verminion -> Minion Hotbar\n- Icons\n- Inventory\n- Island Minion Guide\n- Master's Bestiary\n- Minions\n- Mounts\n- Retainer Inventory\n- Shared FATE\n- Sightseeing Log\n- World Visit\n\nThe Command Panel already includes this functionality and instead has an option to disable its tab-scrolling sound effect.",
-      "Translated": "允许你使用鼠标滚轮切换标签页（类似于手柄上的 LB/RB 键）。\n\n支持以下窗口，并可单独开启或关闭：\n\n- 风脉泉\n- 兵装库\n- 鱼饵与钓具\n- 青魔法书\n- 角色\n- 角色 -> 职业\n- 角色 -> 声望\n- 陆行鸟鞍囊\n- 客户端列表（通过 /timers）\n- 伙伴\n- 货币\n- 面部装饰\n- 时尚配饰\n- 冒险者笔记\n- 鱼类图鉴\n- 投影台（滚动页面，而非标签页）\n- 金碟游乐场 -> 卡片列表\n- 金碟游乐场 -> 卡组 -> 编辑卡组\n- 金碟游乐场 -> 萌宠之王 -> 宠物热键栏\n- 图标\n- 物品栏\n- 岛屿宠物图鉴\n- 大师图鉴\n- 宠物\n- 坐骑\n- 雇员物品栏\n- 区域危命任务\n- 探索笔记\n- 跨服传送\n\n命令面板已包含此功能，并提供了一个禁用标签页滚动音效的选项。"
+      "Translated": "允许你使用鼠标滚轮切换标签页（类似于手柄上的 LB/RB）。\n\n支持以下窗口，并可单独开关：\n\n- 风脉泉\n- 兵装库\n- 鱼饵与钓具\n- 青魔法书\n- 角色\n- 角色 -> 职业\n- 角色 -> 声望\n- 陆行鸟鞍囊\n- 客户端列表 (通过 /timers)\n- 伙伴\n- 货币\n- 面饰\n- 时尚配饰\n- 兵团笔记\n- 鱼类图鉴\n- 投影台（滚动页面，而非标签页）\n- 金碟游乐场 -> 卡牌列表\n- 金碟游乐场 -> 套牌 -> 编辑套牌\n- 金碟游乐场 -> 萌宠之王 -> 宠物热键栏\n- 图标\n- 物品栏\n- 岛屿宠物图鉴\n- 大师笔记\n- 宠物\n- 坐骑\n- 雇员物品栏\n- 区域危命任务\n- 探索笔记\n- 跨界传送\n\n命令面板已包含此功能，并提供了一个禁用标签页滚动音效的选项。"
     }
   },
   "SeatedSidekickSpectator": {
@@ -4194,7 +4194,7 @@
     },
     "Description": {
       "Original": "Create a temporary chats for you and your friends, that are working inside a duty or locked instances. Add how many people u want, and manage it from there!",
-      "Translated": "为自己和好友创建临时聊天频道，在任务或副本中也能使用。可以添加任意数量的人员，并进行管理！"
+      "Translated": "为你和你的朋友创建临时聊天室，适用于副本内或锁定区域。你可以添加任意数量的人员，并进行管理！"
     }
   },
   "TextToTalk": {
@@ -4224,7 +4224,7 @@
     },
     "Description": {
       "Original": "* Show a Win Panel (with sounds!) when you clear or get wiped in a duty.\n* Show a TF2-style timer while in a duty.\n* Enable the \"Voice Lines\" module (via /tfconfig) to have voice lines play when certain conditions are met. What conditions, you ask? It's a surprise! (Unless you uncheck the \"Surprise me!\" box.)\n* More features maybe soon?\n\nNote: This plugin uses files from a local Team Fortress 2 installation.\nIt'll search for the game's installation folder in all configured Steam Library Folders automatically.\n\nWithout a TF2 install, the Timer and Win Panel will work with FF XIV fonts, and no voice line will work.",
-      "Translated": "* 在任务完成或团灭时显示胜利面板（带音效！）。\n* 在任务中显示 TF2 风格的计时器。\n* 启用“语音”模块（通过 /tfconfig），在满足特定条件时播放语音。你问是什么条件？这是个惊喜！（除非你取消勾选“给我惊喜！”选项。）\n* 未来可能会有更多功能？\n\n注意：此插件使用本地 Team Fortress 2 安装文件。\n它会自动在所有已配置的 Steam 库文件夹中搜索游戏安装目录。\n\n如果没有安装 TF2，计时器和胜利面板将使用最终幻想14的字体，且语音功能将无法使用。"
+      "Translated": "* 在副本通关或团灭时显示结算面板（带有音效！）。\n* 在副本内显示 TF2 风格的计时器。\n* 启用“语音台词”模块（通过 /tfconfig），在满足特定条件时播放语音台词。你问是什么条件？这是个惊喜！（除非你取消勾选“给我惊喜！”选项。）\n* 未来可能会有更多功能？\n\n注意：本插件需要使用本地《军团要塞 2》（Team Fortress 2）安装文件。\n它会自动在所有已配置的 Steam 库文件夹中搜索游戏安装目录。\n\n如果没有安装 TF2，计时器和结算面板将使用《最终幻想14》的字体，且语音台词功能将无法使用。"
     }
   },
   "TheDot": {
@@ -4254,7 +4254,7 @@
     },
     "Description": {
       "Original": "Keep track of all your objectives and tasks in Eorzea. Whether it's collecting tomes/items/gear, completing dungeons/trials/raids, FATEs, or purely making a random list of things to do to keep yourself busy, keep yourself organized and on track with this plugin.\n\nFeatures:\n    - Create and manage a list of objectives and tasks.\n    - Automatically track your progress on objectives and tasks.\n    - View your objectives and tasks with a window inspired by the in-game Duty Log.\n    - Automatic translation of objectives and tasks to your game client's language. (No need to write what you want to do. Just setup how you want to do it and the plugin will fill in the rest!)\n    - Open creativity for just about anything that comes up to mine! (...What? You don't think making silly challenges like doing Endsinger's Aria - Extreme with MINE in under 12 minutes a good idea? Seriously, you can make that a task if you want)\n       \nInspired by the idea of \"DYOM\" (Design Your Own Mission) and \"TTDISA\" (Things To Do In San Andreas) from GTA: San Andreas as well as Simple To-Do List and other similar plugins.",
-      "Translated": "追踪你在艾欧泽亚的所有目标和任务。无论是收集神典石/道具/装备，完成副本/讨伐歼灭战/大型任务，还是完成危命任务，亦或是单纯列出随机待办事项来充实自己，这款插件都能帮你保持条理，不错过任何目标。\n\n功能：\n    - 创建并管理目标和任务列表。\n    - 自动追踪目标和任务的进度。\n    - 通过灵感源自游戏内任务日志的窗口查看你的目标和任务。\n    - 自动将目标和任务翻译为你游戏客户端的语言。（无需手动输入你想做的事。只需设置好你想怎么做，插件会自动填充其余内容！）\n    - 开放式创作，几乎可以应对任何突发奇想！（……什么？你觉得把“终极之战（极）”设为最低装等且在12分钟内完成不是个好主意？说真的，如果你想的话，完全可以把它设为一个任务）\n       \n灵感源自《侠盗猎车手：圣安地列斯》中的“DYOM”（设计你自己的任务）和“TTDISA”（在圣安地列斯要做的事），以及 Simple To-Do List 等类似插件。"
+      "Translated": "记录你在艾欧泽亚的所有目标和任务。无论是收集典籍/道具/装备，完成副本/讨伐歼灭战/大型任务、危命任务，还是仅仅列出一份随机清单来让自己忙碌起来，这个插件都能帮你保持条理，跟进进度。\n\n功能：\n    - 创建并管理目标和任务列表。\n    - 自动追踪你的目标和任务进度。\n    - 使用受游戏内任务日志启发的窗口查看你的目标和任务。\n    - 自动将目标和任务翻译为你游戏客户端的语言。（无需手动编写你想做的事。只需设置你想做的方式，插件会自动完成其余部分！）\n    - 开放式创意，几乎可以记录任何你想做的事！（……什么？你觉得把“终极之战”作为挑战，在限制装等的情况下12分钟内完成不是个好主意吗？说真的，如果你想的话，完全可以把它设为一个任务）\n       \n灵感来源于《侠盗猎车手：圣安地列斯》中的“DYOM”（设计你自己的任务）和“TTDISA”（圣安地列斯里的待办事项）概念，以及 Simple To-Do List 等类似插件。"
     }
   },
   "TickTracker": {
@@ -4274,7 +4274,7 @@
     },
     "Description": {
       "Original": "Trim the messages FFXIV dumps into your chat log.\n\n  - Filters for the System, Progress, Loot, Obtained, Crafting and Gathering channels, with a toggle for almost every kind of message\n  - Works the same in English, German, French and Japanese: filters go by the game's own message numbers, not the words\n  - Shorter lines for instances, duty start, commendations, market sales, mark bills, the Novice Network, treasure dungeons and enemy casts\n  - Copies quest /say lines to your clipboard; can hide other players' emotes\n  - Custom filters by text, regex or message number, highlights, duplicate-message filtering and per-currency hides\n  - Can also stop the sound and on-screen text of hidden lines\n  - Settings in English, German, French, Japanese, Korean and Chinese",
-      "Translated": "精简《最终幻想14》聊天日志中的消息。\n\n  - 提供系统、进度、战利品、获得、制作和采集频道的过滤器，几乎每种消息类型都有对应的开关\n  - 在英语、德语、法语和日语环境下均可使用：过滤器基于游戏自身的消息编号，而非文本内容\n  - 为副本、任务开始、推荐、市场交易、讨伐笔记、新人频道、宝物库和敌人咏唱提供更简短的显示行\n  - 可将任务/说话频道内容复制到剪贴板；可隐藏其他玩家的表情动作\n  - 支持通过文本、正则表达式或消息编号进行自定义过滤、高亮显示、重复消息过滤以及按货币类型隐藏\n  - 可同时屏蔽被隐藏消息的音效和屏幕文本\n  - 设置界面支持英语、德语、法语、日语、韩语和中文"
+      "Translated": "精简FFXIV输出到聊天栏的消息。\n\n  - 提供系统、进度、战利品、获得、制作和采集频道的过滤器，几乎每种消息类型都有对应的开关\n  - 在英语、德语、法语和日语环境下均可使用：过滤器基于游戏自身的消息编号，而非文本内容\n  - 缩短副本、副本开始、玩家点赞、市场交易、讨伐笔记、新人频道、藏宝副本和敌人咏唱的文本行\n  - 可将任务/说话频道内容复制到剪贴板；可隐藏其他玩家的表情动作\n  - 支持通过文本、正则表达式或消息编号进行自定义过滤、高亮显示、重复消息过滤以及按货币隐藏\n  - 还可以停止被隐藏消息的音效和屏幕文本提示\n  - 设置界面支持英语、德语、法语、日语、韩语和中文"
     }
   },
   "Tilted": {
@@ -4530,17 +4530,17 @@
   "Visibility": {
     "Punchline": {
       "Original": "Allows you to hide players, pets, chocobos and minions.",
-      "Translated": "允许你隐藏玩家、宠物、陆行鸟和宠物（小随从）。"
+      "Translated": "允许你隐藏玩家、宠物、陆行鸟和宠物。"
     },
     "Description": {
       "Original": "Allows you to hide players, pets, chocobos and minions.\nIncludes VoidList, which is a better blacklist.\nAccessible via /pvis\nMore information available via /xlhelp",
-      "Translated": "允许你隐藏玩家、宠物、陆行鸟和宠物（小随从）。\n包含VoidList，这是一个更好的黑名单功能。\n通过 /pvis 访问\n更多信息可通过 /xlhelp 获取"
+      "Translated": "允许你隐藏玩家、宠物、陆行鸟和宠物。\n包含 VoidList，这是一个更好的黑名单功能。\n通过 /pvis 访问\n更多信息可通过 /xlhelp 获取"
     }
   },
   "VoiceDirector": {
     "Punchline": {
       "Original": "Changes your VO language on a per-duty basis",
-      "Translated": "根据任务自动切换配音语言"
+      "Translated": "根据副本不同更改你的语音语言"
     },
     "Description": {
       "Original": "Changes your VO language by specifying a language and an instance, your language will revert to the default when you exit. Icon designed by Leremy from Flaticon",
@@ -4564,7 +4564,7 @@
     },
     "Description": {
       "Original": "Contributes and utilizes crowdsourced login, duty, and roulette queue information for the benefit of everyone.\n\nCurrent features include queue time estimates and notifications via Discord, so you can know when you make it into the game, as well as anonymously collecting and reporting statistics about your queue times to crowdsource information about FFXIV server load and activity. Join our Discord for more information!\n\nDiscord URL: https://waiting.camora.dev/discord",
-      "Translated": "通过众包方式收集并利用登录、任务和随机任务排队信息，造福所有玩家。\n\n当前功能包括排队时间预估和 Discord 通知，让你在进入游戏时收到提醒，同时匿名收集并上报关于排队时间的统计数据，以众包形式了解 FFXIV 服务器负载和活跃度。加入我们的 Discord 获取更多信息！\n\nDiscord URL: https://waiting.camora.dev/discord"
+      "Translated": "通过众包方式收集并利用登录、副本和随机任务排队信息，造福所有玩家。\n\n当前功能包括通过 Discord 获取排队时间预估和通知，让你在进入游戏时收到提醒，同时匿名收集并上报你的排队时间统计数据，以众包方式获取《最终幻想14》服务器负载和活跃度信息。加入我们的 Discord 了解更多信息！\n\nDiscord URL: https://waiting.camora.dev/discord"
     }
   },
   "WaveWrangler": {
@@ -4760,11 +4760,11 @@
   "WTSync": {
     "Punchline": {
       "Original": "View a list of all the Wondrous Tails duties shared by your party.",
-      "Translated": "查看小队成员共享的所有九宫幻卡/奇谈任务列表。"
+      "Translated": "查看小队成员共享的所有“奇谈偶录”副本列表。"
     },
     "Description": {
       "Original": "WTSync keeps uses an external server to keep track of the duties in your Wondrous Tails book. When you're in a party, and other players in the party are also using WTSync, you can open a UI to see which duties everyone needs at once in one convenient list.",
-      "Translated": "WTSync使用外部服务器来追踪你的奇谈任务书中的任务。当你处于一个小队中，且其他小队成员也使用WTSync时，你可以打开一个UI，在一个方便的列表中同时查看每个人需要的任务。"
+      "Translated": "WTSync 使用外部服务器来追踪你“奇谈偶录”中的副本进度。当你处于小队中，且其他小队成员也使用 WTSync 时，你可以打开一个 UI，一次性在方便的列表中查看所有人需要的副本。"
     }
   },
   "WukLamark": {
@@ -4904,7 +4904,7 @@
     },
     "Description": {
       "Original": "Yo-kai Check is a small plugin to assist you in tracking the rewards of the Yo-kai Watch event.\nIt can be opened with /yokai and shows a list of minions, weapons and how many medals you still need.\nWhen you have a minion summoned, the amount of medals you have and need for the weapon is displayed in the Server Info Bar.",
-      "Translated": "Yo-kai Check 是一个小巧的插件，用于协助你追踪妖怪手表联动活动的奖励。\n可以通过 /yokai 打开，它会显示宠物、武器列表以及你还需要多少奖牌。\n当你召唤宠物时，你拥有的奖牌数量以及兑换武器所需的奖牌数量会显示在服务器信息栏中。"
+      "Translated": "Yo-kai Check 是一个辅助你追踪“妖怪手表”联动活动奖励的小插件。\n可以通过 /yokai 打开，它会显示宠物、武器列表以及你还需要多少枚奖牌。\n当你召唤宠物时，你拥有的奖牌数量以及兑换武器所需的奖牌数量会显示在服务器信息栏中。"
     }
   },
   "ZDs": {
