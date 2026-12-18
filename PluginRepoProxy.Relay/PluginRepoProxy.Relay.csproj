@@ -18,6 +18,8 @@
     <IsPackable>false</IsPackable>
 
     <PublishAot>true</PublishAot>
+    <!-- NativeAOT output is self-contained by nature; trimming checks require saying so explicitly. -->
+    <SelfContained>true</SelfContained>
     <InvariantGlobalization>true</InvariantGlobalization>
     <OptimizationPreference>Size</OptimizationPreference>
     <UseSystemResourceKeys>true</UseSystemResourceKeys>
