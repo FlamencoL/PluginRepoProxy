@@ -8,6 +8,7 @@ using Dalamud.Interface.Colors;
 using Dalamud.Interface.Windowing;
 using PluginRepoProxy.Interop;
 using PluginRepoProxy.Net;
+using PluginRepoProxy.Relay;
 
 namespace PluginRepoProxy.Windows;
 
@@ -21,25 +22,33 @@ internal sealed class ConfigWindow : Window
     private readonly Plugin plugin;
     private readonly RoutingHandler routing;
     private readonly ClientHijacker hijacker;
+    private readonly RelayManager relay;
 
     private string proxyUrl;
     private string extraHosts;
+    private int relayPort;
+    private int timeoutSeconds;
     private volatile string probeProxy = "未测试";
     private volatile string probeDirect = "未测试";
     private int probing;
 
-    public ConfigWindow(Plugin plugin, RoutingHandler routing, ClientHijacker hijacker)
+    public ConfigWindow(Plugin plugin, RoutingHandler routing, ClientHijacker hijacker, RelayManager relay)
         : base("PluginRepoProxy###PluginRepoProxyConfig")
     {
         this.plugin = plugin;
         this.routing = routing;
         this.hijacker = hijacker;
-        proxyUrl = plugin.Configuration.ProxyUrl;
-        extraHosts = string.Join("\n", plugin.Configuration.ExtraHosts);
+        this.relay = relay;
+
+        var cfg = plugin.Configuration;
+        proxyUrl = cfg.ProxyUrl;
+        extraHosts = string.Join("\n", cfg.ExtraHosts);
+        relayPort = cfg.RelayPort;
+        timeoutSeconds = cfg.ProxyConnectTimeoutSeconds;
 
         SizeConstraints = new WindowSizeConstraints
         {
-            MinimumSize = new Vector2(560, 420),
+            MinimumSize = new Vector2(600, 480),
             MaximumSize = new Vector2(2000, 2000),
         };
     }
@@ -48,7 +57,9 @@ internal sealed class ConfigWindow : Window
     {
         DrawStatus();
         ImGui.Separator();
-        DrawSettings();
+        DrawExit();
+        ImGui.Separator();
+        DrawRouting();
         ImGui.Separator();
         DrawProbe();
         ImGui.Separator();
@@ -59,6 +70,14 @@ internal sealed class ConfigWindow : Window
     {
         var cfg = plugin.Configuration;
 
+        var enabled = cfg.Enabled;
+        if (ImGui.Checkbox("启用", ref enabled))
+        {
+            cfg.Enabled = enabled;
+            plugin.SaveAndApply(reloadRepos: enabled);
+        }
+
+        ImGui.SameLine();
         if (plugin.Conflict != null)
             ImGui.TextColored(ImGuiColors.DalamudRed, plugin.Conflict);
         else if (!cfg.Enabled)
@@ -68,6 +87,8 @@ internal sealed class ConfigWindow : Window
         else if (hijacker.Active)
             ImGui.TextColored(ImGuiColors.HealerGreen,
                 $"已接管：插件仓库 {hijacker.HijackedRepoCount} 个，插件下载 {(hijacker.SharedHijacked ? "是" : "否")}");
+        else if (cfg.Exit == ExitMode.BuiltInRelay && !relay.IsRunning)
+            ImGui.TextColored(ImGuiColors.DalamudYellow, "等待中转程序就绪…");
         else
             ImGui.TextColored(ImGuiColors.DalamudYellow, "等待接管…");
 
@@ -78,16 +99,108 @@ internal sealed class ConfigWindow : Window
             ImGui.TextColored(ImGuiColors.DalamudYellow, "兼容性：" + problem);
     }
 
-    private void DrawSettings()
+    private void DrawExit()
+    {
+        var cfg = plugin.Configuration;
+        ImGui.TextUnformatted("出口");
+
+        if (ImGui.RadioButton("本机直连（内置中转程序）", cfg.Exit == ExitMode.BuiltInRelay))
+        {
+            cfg.Exit = ExitMode.BuiltInRelay;
+            plugin.SaveAndApply(reloadRepos: true);
+        }
+
+        ImGui.SameLine();
+        if (ImGui.RadioButton("自定义代理", cfg.Exit == ExitMode.CustomProxy))
+        {
+            cfg.Exit = ExitMode.CustomProxy;
+            plugin.SaveAndApply(reloadRepos: true);
+        }
+
+        ImGui.Indent();
+        if (cfg.Exit == ExitMode.BuiltInRelay)
+            DrawRelay();
+        else
+            DrawCustomProxy();
+        ImGui.Unindent();
+
+        ImGui.SetNextItemWidth(120);
+        if (ImGui.InputInt("连接代理超时（秒）", ref timeoutSeconds))
+            timeoutSeconds = Math.Clamp(timeoutSeconds, 2, 15);
+        if (ImGui.IsItemDeactivatedAfterEdit() && timeoutSeconds != cfg.ProxyConnectTimeoutSeconds)
+        {
+            cfg.ProxyConnectTimeoutSeconds = timeoutSeconds;
+            plugin.SaveAndApply(reloadRepos: false);
+        }
+
+        var fallback = cfg.FallbackToDirect;
+        if (ImGui.Checkbox("代理失败时改走原路径重试一次", ref fallback))
+        {
+            cfg.FallbackToDirect = fallback;
+            plugin.SaveAndApply(reloadRepos: false);
+        }
+    }
+
+    private void DrawRelay()
     {
         var cfg = plugin.Configuration;
 
-        var enabled = cfg.Enabled;
-        if (ImGui.Checkbox("启用", ref enabled))
+        switch (relay.State)
         {
-            cfg.Enabled = enabled;
-            plugin.SaveAndApply(reloadRepos: enabled);
+            case RelayState.Running:
+                var how = relay.Adopted ? "沿用已运行的实例" : relay.LaunchedWith == RelayLaunchMode.Direct ? "直接启动" : "由系统代为启动";
+                ImGui.TextColored(ImGuiColors.HealerGreen, $"中转程序运行中：127.0.0.1:{relay.Port}，pid {relay.Pid}，{how}");
+                break;
+            case RelayState.Starting:
+                ImGui.TextColored(ImGuiColors.DalamudYellow, "中转程序启动中…");
+                break;
+            case RelayState.Failed:
+                ImGui.TextColored(ImGuiColors.DalamudRed, "中转程序未运行：" + relay.LastError);
+                break;
+            default:
+                ImGui.TextColored(ImGuiColors.DalamudGrey, "中转程序未启动");
+                break;
         }
+
+        ImGui.TextUnformatted("启动方式：");
+        ImGui.SameLine();
+        if (ImGui.RadioButton("由系统代为启动（推荐）", cfg.RelayLaunch == RelayLaunchMode.ViaSystem))
+        {
+            cfg.RelayLaunch = RelayLaunchMode.ViaSystem;
+            plugin.SaveAndApply(reloadRepos: false);
+            relay.Restart();
+        }
+
+        ImGui.SameLine();
+        if (ImGui.RadioButton("直接启动", cfg.RelayLaunch == RelayLaunchMode.Direct))
+        {
+            cfg.RelayLaunch = RelayLaunchMode.Direct;
+            plugin.SaveAndApply(reloadRepos: false);
+            relay.Restart();
+        }
+
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip("直接启动时，中转程序是游戏的子进程。有的加速器会连子进程一起接管，那时请改回“由系统代为启动”。");
+
+        ImGui.SetNextItemWidth(120);
+        ImGui.InputInt("端口", ref relayPort, 0);
+        ImGui.SameLine();
+        if (ImGui.Button("应用端口") && relayPort is > 1024 and < 65536 && relayPort != cfg.RelayPort)
+        {
+            cfg.RelayPort = relayPort;
+            plugin.SaveAndApply(reloadRepos: true);
+        }
+
+        ImGui.SameLine();
+        if (ImGui.Button("重启中转程序"))
+            relay.Restart();
+
+        ImGui.TextColored(ImGuiColors.DalamudGrey, "日志：" + relay.LogPath);
+    }
+
+    private void DrawCustomProxy()
+    {
+        var cfg = plugin.Configuration;
 
         ImGui.SetNextItemWidth(320);
         ImGui.InputText("代理地址", ref proxyUrl, 512);
@@ -100,15 +213,13 @@ internal sealed class ConfigWindow : Window
 
         ImGui.TextColored(ImGuiColors.DalamudGrey,
             "例：http://127.0.0.1:7890  socks5://127.0.0.1:7891  http://user:pass@192.168.1.2:3128");
+    }
 
-        var fallback = cfg.FallbackToDirect;
-        if (ImGui.Checkbox("代理失败时改走原路径重试一次", ref fallback))
-        {
-            cfg.FallbackToDirect = fallback;
-            plugin.SaveAndApply(reloadRepos: false);
-        }
+    private void DrawRouting()
+    {
+        var cfg = plugin.Configuration;
 
-        if (ImGui.CollapsingHeader("走代理的域名"))
+        if (ImGui.CollapsingHeader("走代理的域名（白名单）"))
         {
             ImGui.TextUnformatted("内置（含所有子域名）：" + string.Join("、", HostRules.BuiltIn));
             ImGui.TextUnformatted("额外域名，每行一个（含子域名）：");
@@ -136,7 +247,7 @@ internal sealed class ConfigWindow : Window
             {
                 try
                 {
-                    using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+                    using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
                     var viaProxy = routing.ProbeAsync(ProbeUrl, viaProxy: true, cts.Token);
                     var viaDirect = routing.ProbeAsync(ProbeUrl, viaProxy: false, cts.Token);
                     probeProxy = Format(await viaProxy);
@@ -152,6 +263,7 @@ internal sealed class ConfigWindow : Window
         ImGui.TextUnformatted("目标：" + ProbeUrl.Host);
         ImGui.TextUnformatted("经代理：" + probeProxy);
         ImGui.TextUnformatted("原路径（经加速器）：" + probeDirect);
+        ImGui.TextColored(ImGuiColors.DalamudGrey, "首次 = 新建连接（含 TCP、隧道、TLS）；复用 = 同一连接上的第二个请求");
     }
 
     private void DrawLog()
@@ -198,8 +310,13 @@ internal sealed class ConfigWindow : Window
         ImGui.EndTable();
     }
 
-    private static string Format((int Status, long Ms, string? Error) r) =>
-        r.Error != null ? $"失败（{r.Ms} ms）：{r.Error}" : $"HTTP {r.Status}，{r.Ms} ms";
+    private static string Format(ProbeResult r)
+    {
+        if (r.Error != null)
+            return r.FirstMs is { } f ? $"首次 {f} ms，之后{r.Error}" : "失败：" + r.Error;
+
+        return $"HTTP {r.Status}，首次 {r.FirstMs} ms，复用 {r.ReusedMs} ms";
+    }
 
     private static string RouteName(Route r) => r switch
     {
@@ -208,7 +325,7 @@ internal sealed class ConfigWindow : Window
         _ => "原路径",
     };
 
-    private static Vector4 RouteColor(Route r) => r switch
+    private static System.Numerics.Vector4 RouteColor(Route r) => r switch
     {
         Route.Proxy => ImGuiColors.HealerGreen,
         Route.Fallback => ImGuiColors.DalamudYellow,

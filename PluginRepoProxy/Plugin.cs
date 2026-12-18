@@ -7,6 +7,7 @@ using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
 using PluginRepoProxy.Interop;
 using PluginRepoProxy.Net;
+using PluginRepoProxy.Relay;
 using PluginRepoProxy.Windows;
 
 namespace PluginRepoProxy;
@@ -28,6 +29,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly ConfigWindow configWindow;
     private readonly RoutingHandler routing;
     private readonly ClientHijacker hijacker;
+    private readonly RelayManager relay;
 
     private DateTime nextConflictCheck;
     private string? conflict;
@@ -43,8 +45,13 @@ public sealed class Plugin : IDalamudPlugin
 
         routing = new RoutingHandler(Configuration, Bridge.HappyEyeballs, RequestLog, Log);
         hijacker = new ClientHijacker(Bridge, routing, Log);
+        relay = new RelayManager(
+            Configuration,
+            PluginInterface.AssemblyLocation.Directory!.FullName,
+            PluginInterface.GetPluginConfigDirectory(),
+            Log);
 
-        configWindow = new ConfigWindow(this, routing, hijacker);
+        configWindow = new ConfigWindow(this, routing, hijacker, relay);
         windowSystem.AddWindow(configWindow);
 
         PluginInterface.UiBuilder.Draw += windowSystem.Draw;
@@ -89,6 +96,7 @@ public sealed class Plugin : IDalamudPlugin
         // Restore Dalamud's clients first. The routing handler is intentionally not disposed:
         // a request already in flight may still be running through it.
         hijacker.Dispose();
+        relay.Dispose();
     }
 
     private void OnFrameworkUpdate(IFramework framework)
@@ -99,7 +107,12 @@ public sealed class Plugin : IDalamudPlugin
             conflict = FindConflict();
         }
 
-        var shouldBeActive = Configuration.Enabled && routing.ConfigError == null;
+        var useRelay = Configuration.Enabled && Configuration.Exit == ExitMode.BuiltInRelay && conflict == null;
+        relay.Tick(useRelay);
+
+        // Only take over once the exit is ready; until then Dalamud keeps its original path.
+        var exitReady = Configuration.Exit == ExitMode.CustomProxy || relay.IsRunning;
+        var shouldBeActive = Configuration.Enabled && routing.ConfigError == null && exitReady;
         hijacker.Tick(shouldBeActive, conflict);
     }
 

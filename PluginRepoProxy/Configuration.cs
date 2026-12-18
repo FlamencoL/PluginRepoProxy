@@ -4,20 +4,55 @@ using Dalamud.Configuration;
 
 namespace PluginRepoProxy;
 
+public enum ExitMode
+{
+    /// <summary>Bundled relay on 127.0.0.1, which connects out through this PC's own exit.</summary>
+    BuiltInRelay,
+
+    /// <summary>A proxy the user runs themselves (local, LAN or remote).</summary>
+    CustomProxy,
+}
+
+public enum RelayLaunchMode
+{
+    /// <summary>Started via WMI, so the game is not its parent process.</summary>
+    ViaSystem,
+
+    /// <summary>Started directly by the plugin, as a child of the game process.</summary>
+    Direct,
+}
+
 [Serializable]
 public sealed class Configuration : IPluginConfiguration
 {
-    public int Version { get; set; } = 1;
+    public int Version { get; set; } = 2;
 
     /// <summary>Master switch. When off, Dalamud's original HttpClients are restored.</summary>
     public bool Enabled { get; set; } = true;
 
-    /// <summary>Upstream proxy: http://host:port, socks5://host:port. user:pass@ is supported.</summary>
+    public ExitMode Exit { get; set; } = ExitMode.BuiltInRelay;
+
+    /// <summary>Port the built-in relay listens on (127.0.0.1 only).</summary>
+    public int RelayPort { get; set; } = 47891;
+
+    public RelayLaunchMode RelayLaunch { get; set; } = RelayLaunchMode.ViaSystem;
+
+    /// <summary>Custom proxy: http://host:port, socks5://host:port. user:pass@ is supported.</summary>
     public string ProxyUrl { get; set; } = "http://127.0.0.1:7890";
 
-    /// <summary>If the proxy leg fails at the transport level, retry once on the original (direct) path.</summary>
+    /// <summary>
+    /// Time allowed to establish a connection through the proxy (TCP + tunnel + TLS) before
+    /// falling back to the original path.
+    /// </summary>
+    public int ProxyConnectTimeoutSeconds { get; set; } = 8;
+
+    /// <summary>If the proxy leg fails at the transport level, retry once on the original path.</summary>
     public bool FallbackToDirect { get; set; } = true;
 
     /// <summary>Extra domain suffixes to route through the proxy, in addition to the built-in GitHub list.</summary>
     public List<string> ExtraHosts { get; set; } = new();
+
+    /// <summary>The proxy URL actually used by the routing handler.</summary>
+    public string EffectiveProxyUrl =>
+        Exit == ExitMode.BuiltInRelay ? $"http://127.0.0.1:{RelayPort}" : ProxyUrl;
 }

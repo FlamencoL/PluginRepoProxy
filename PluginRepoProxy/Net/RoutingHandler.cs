@@ -21,7 +21,6 @@ namespace PluginRepoProxy.Net;
 /// </summary>
 public sealed class RoutingHandler : HttpMessageHandler
 {
-    private static readonly TimeSpan ProxyConnectTimeout = TimeSpan.FromSeconds(6);
     private static readonly TimeSpan RetiredLegDisposeDelay = TimeSpan.FromMinutes(2);
 
     private readonly Configuration config;
@@ -39,14 +38,7 @@ public sealed class RoutingHandler : HttpMessageHandler
         this.log = log;
         this.pluginLog = pluginLog;
 
-        var directHandler = new SocketsHttpHandler
-        {
-            UseProxy = false,
-            AutomaticDecompression = DecompressionMethods.All,
-        };
-        if (happyEyeballs != null)
-            directHandler.ConnectCallback = happyEyeballs.ConnectCallback;
-        direct = new HttpMessageInvoker(directHandler, disposeHandler: true);
+        direct = CreateDirectInvoker();
 
         Reconfigure();
     }
@@ -64,7 +56,7 @@ public sealed class RoutingHandler : HttpMessageHandler
     {
         var old = proxyLeg;
 
-        if (!RuleProxy.TryParse(config.ProxyUrl, out var proxyUri, out var error))
+        if (!RuleProxy.TryParse(config.EffectiveProxyUrl, out var proxyUri, out var error))
         {
             ConfigError = error;
             proxyLeg = null;
@@ -102,45 +94,52 @@ public sealed class RoutingHandler : HttpMessageHandler
     }
 
     /// <summary>
-    /// Sends a probe through a forced route, bypassing the whitelist. Used by the "test" button to
-    /// check, from inside the game process, whether the proxy is reachable past the accelerator.
+    /// Probes one route from inside the game process, bypassing the whitelist, so the result shows
+    /// what the accelerator really does. Both routes get a brand-new connection pool, and two HEAD
+    /// requests are sent: the first pays for TCP + tunnel + TLS, the second reuses the connection.
     /// </summary>
-    public async Task<(int Status, long Ms, string? Error)> ProbeAsync(Uri url, bool viaProxy, CancellationToken ct)
+    public async Task<ProbeResult> ProbeAsync(Uri url, bool viaProxy, CancellationToken ct)
     {
-        var sw = Stopwatch.StartNew();
-        try
+        HttpMessageInvoker invoker;
+        if (viaProxy)
         {
-            HttpMessageInvoker invoker;
-            HttpMessageInvoker? temp = null;
-            if (viaProxy)
-            {
-                if (!RuleProxy.TryParse(config.ProxyUrl, out var proxyUri, out var error))
-                    return (0, 0, error);
+            if (!RuleProxy.TryParse(config.EffectiveProxyUrl, out var proxyUri, out var error))
+                return new ProbeResult(0, null, null, error);
 
-                // Force-proxy everything for the probe.
-                var forced = new RuleProxy(proxyUri, new HostRules([url.Host]));
-                invoker = temp = CreateProxyInvoker(forced);
-            }
-            else
-            {
-                invoker = direct;
-            }
+            // Force-proxy the probe target regardless of the whitelist.
+            invoker = CreateProxyInvoker(new RuleProxy(proxyUri, new HostRules([url.Host])));
+        }
+        else
+        {
+            invoker = CreateDirectInvoker();
+        }
 
+        using (invoker)
+        {
+            long? first = null;
+            var status = 0;
+            var sw = Stopwatch.StartNew();
             try
             {
-                using var request = new HttpRequestMessage(HttpMethod.Get, url);
-                using var response = await invoker.SendAsync(request, ct).ConfigureAwait(false);
-                return ((int)response.StatusCode, sw.ElapsedMilliseconds, null);
+                status = await HeadAsync(invoker, url, ct).ConfigureAwait(false);
+                first = sw.ElapsedMilliseconds;
+
+                sw.Restart();
+                status = await HeadAsync(invoker, url, ct).ConfigureAwait(false);
+                return new ProbeResult(status, first, sw.ElapsedMilliseconds, null);
             }
-            finally
+            catch (Exception ex)
             {
-                temp?.Dispose();
+                return new ProbeResult(status, first, null, $"{(first == null ? "首次" : "复用")}请求失败（{sw.ElapsedMilliseconds} ms）：{Describe(ex)}");
             }
         }
-        catch (Exception ex)
-        {
-            return (0, sw.ElapsedMilliseconds, Describe(ex));
-        }
+    }
+
+    private static async Task<int> HeadAsync(HttpMessageInvoker invoker, Uri url, CancellationToken ct)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Head, url);
+        using var response = await invoker.SendAsync(request, ct).ConfigureAwait(false);
+        return (int)response.StatusCode;
     }
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
@@ -196,6 +195,18 @@ public sealed class RoutingHandler : HttpMessageHandler
         base.Dispose(disposing);
     }
 
+    private HttpMessageInvoker CreateDirectInvoker()
+    {
+        var handler = new SocketsHttpHandler
+        {
+            UseProxy = false,
+            AutomaticDecompression = DecompressionMethods.All,
+        };
+        if (happyEyeballs != null)
+            handler.ConnectCallback = happyEyeballs.ConnectCallback;
+        return new HttpMessageInvoker(handler, disposeHandler: true);
+    }
+
     private HttpMessageInvoker CreateProxyInvoker(RuleProxy ruleProxy)
     {
         var handler = new SocketsHttpHandler
@@ -203,9 +214,9 @@ public sealed class RoutingHandler : HttpMessageHandler
             UseProxy = true,
             Proxy = ruleProxy,
             AutomaticDecompression = DecompressionMethods.All,
-            // Applies to the TCP connect to the proxy too: a dead proxy fails fast so the
-            // fallback still has time inside Dalamud's 20 s repo timeout.
-            ConnectTimeout = ProxyConnectTimeout,
+            // Covers TCP to the proxy, the CONNECT tunnel and the TLS handshake: a dead or slow
+            // proxy fails in time for the fallback to fit inside Dalamud's 20 s repo timeout.
+            ConnectTimeout = TimeSpan.FromSeconds(Math.Clamp(config.ProxyConnectTimeoutSeconds, 2, 15)),
         };
 
         // Non-whitelisted redirect hops leave this handler direct; keep Dalamud's connect behaviour.
@@ -292,3 +303,6 @@ public sealed class RoutingHandler : HttpMessageHandler
 
     private sealed record ProxyLeg(RuleProxy Proxy, HttpMessageInvoker Invoker);
 }
+
+/// <summary>Result of <see cref="RoutingHandler.ProbeAsync"/>. Times in milliseconds.</summary>
+public sealed record ProbeResult(int Status, long? FirstMs, long? ReusedMs, string? Error);

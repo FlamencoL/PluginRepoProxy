@@ -47,6 +47,7 @@ jobs:
       - name: Build
         shell: pwsh
         run: |
+          # Also publishes the NativeAOT relay into the plugin's relay\ folder (see PluginRepoProxy.csproj).
           dotnet build $env:PLUGIN_PROJECT -c Release --nologo
           if ($LASTEXITCODE -ne 0) { throw "Build failed" }
 
@@ -65,6 +66,23 @@ jobs:
           "dir=$($dll.Directory.FullName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           "zip=$($zip.FullName)"           | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
+      - name: Verify relay is shipped
+        shell: pwsh
+        run: |
+          $exe = Join-Path "${{ steps.out.outputs.dir }}" "relay/PluginRepoProxy.Relay.exe"
+          if (-not (Test-Path $exe)) { throw "relay exe missing from output: $exe" }
+          Write-Host ("relay exe: {0:N0} bytes" -f (Get-Item $exe).Length)
+
+          $zip = "${{ steps.out.outputs.zip }}"
+          if ($zip) {
+            Add-Type -AssemblyName System.IO.Compression.FileSystem
+            $entries = [IO.Compression.ZipFile]::OpenRead($zip).Entries.FullName
+            Write-Host "latest.zip entries:"; $entries | ForEach-Object { Write-Host "  $_" }
+            if (-not ($entries | Where-Object { $_ -match 'relay[\\/]PluginRepoProxy\.Relay\.exe$' })) {
+              throw "relay exe missing from latest.zip"
+            }
+          }
+
       # Unpacked build: point Dalamud's dev plugin path at PluginRepoProxy.dll after extracting.
       - name: Upload plugin (dev plugin folder)
         uses: actions/upload-artifact@v4
@@ -74,6 +92,7 @@ jobs:
             ${{ steps.out.outputs.dir }}/*.dll
             ${{ steps.out.outputs.dir }}/*.json
             ${{ steps.out.outputs.dir }}/*.pdb
+            ${{ steps.out.outputs.dir }}/relay/**
           if-no-files-found: error
 
       # Packaged build as produced by DalamudPackager (for a future plugin repo / release).

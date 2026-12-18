@@ -1,6 +1,7 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Version>0.1.0.0</Version>
+    <!-- Keep in sync with PluginRepoProxy.Relay: the plugin only adopts a relay of the same version. -->
+    <Version>0.2.0.0</Version>
     <AssemblyName>PluginRepoProxy</AssemblyName>
     <RootNamespace>PluginRepoProxy</RootNamespace>
     <Nullable>enable</Nullable>
@@ -14,4 +15,33 @@
   <PropertyGroup Condition="'$(DALAMUD_HOME)' == '' And Exists('$(AppData)\XIVLauncherCN\addon\Hooks\dev\')">
     <DalamudLibPath>$(AppData)\XIVLauncherCN\addon\Hooks\dev\</DalamudLibPath>
   </PropertyGroup>
+
+  <!--
+    The relay is a separate NativeAOT executable shipped in relay\ next to the plugin.
+    The ProjectReference only makes restore and build order include it; nothing is referenced.
+  -->
+  <PropertyGroup>
+    <RelayProject>$(MSBuildThisFileDirectory)..\PluginRepoProxy.Relay\PluginRepoProxy.Relay.csproj</RelayProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(RelayProject)"
+                      ReferenceOutputAssembly="false"
+                      Private="false"
+                      SkipGetTargetFrameworkProperties="true"
+                      GlobalPropertiesToRemove="Platform;PlatformTarget" />
+  </ItemGroup>
+
+  <!-- Runs inside CoreBuild, i.e. before DalamudPackager zips the output after Build. -->
+  <Target Name="PublishRelay" AfterTargets="CopyFilesToOutputDirectory">
+    <PropertyGroup>
+      <RelayPublishDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(OutDir)', 'relay'))</RelayPublishDir>
+    </PropertyGroup>
+    <MSBuild Projects="$(RelayProject)"
+             Targets="Publish"
+             Properties="Configuration=$(Configuration);PublishDir=$(RelayPublishDir)"
+             RemoveProperties="Platform;PlatformTarget;OutDir;OutputPath" />
+    <Error Condition="!Exists('$(RelayPublishDir)PluginRepoProxy.Relay.exe')"
+           Text="Relay was not published to $(RelayPublishDir)" />
+  </Target>
 </Project>
