@@ -494,11 +494,11 @@
   "BetterPartyFinder": {
     "Punchline": {
       "Original": "Use advanced Party Finder filter presets.",
-      "Translated": "使用高级的招募板过滤预设。"
+      "Translated": "使用高级队员招募筛选预设。"
     },
     "Description": {
       "Original": "Filter the party finder better.\n\nAll vanilla filtering is available, plus:\n\n- Create filter presets to easily switch between\n- Whitelist/blacklist specific duties and categories\n- Add character names to hide PFs from\n- Remove PFs above maximum item level\n- Filter on item level range\n- Filter on multiple jobs and slots (ex. MCH + GNB available)",
-      "Translated": "更好地筛选招募板。\n\n支持所有原版筛选条件，外加：\n\n- 创建筛选预设以轻松切换\n- 白名单/黑名单特定的副本和分类\n- 添加要屏蔽其招募的角色名\n- 移除超过最高物品等级的招募\n- 按物品等级范围筛选\n- 按多个特职和位置筛选（例如：可使用机工士 + 绝枪战士）"
+      "Translated": "更好地筛选队员招募。\n\n支持所有原生筛选功能，此外还包括：\n\n- 创建筛选预设以轻松切换\n- 白名单/黑名单特定的副本和分类\n- 添加角色名以隐藏对应的队员招募\n- 移除物品等级高于上限的队员招募\n- 按物品等级范围筛选\n- 按多个特职和位置筛选（例如：可使用 机工士 + 绝枪战士）"
     }
   },
   "BetterPlaytime": {
@@ -2934,7 +2934,7 @@
     },
     "Description": {
       "Original": "Customisable chat and Party Finder filtering. In addition to letting\nyou filter anything from chat and PF, it comes with built-in filters\nfor the following:\n\n- RMT (both gil and content)\n- FC ads\n- RP ads\n- Phishing messages\n- Static recruitment\n- Trade ads\n- Community ads\n- Any PF with an item level over the max",
-      "Translated": "可自定义的聊天栏和任务搜索器过滤。除了允许你过滤聊天和任务搜索器中的任何内容外，它还内置了以下过滤功能：\n\n- RMT（金币和代练广告）\n- 部队招募\n- 角色扮演（RP）广告\n- 钓鱼诈骗信息\n- 固定队招募\n- 交易广告\n- 社区广告\n- 任何物品等级超过上限的任务搜索器条目"
+      "Translated": "可自定义的聊天栏和队员招募筛选。除了允许你从聊天栏和队员招募中筛选任意内容外，它还内置了针对以下内容的筛选器：\n\n- RMT（金币和代练）\n- 部队招募\n- RP招募\n- 钓鱼网站信息\n- 固定队招募\n- 交易广告\n- 社区广告\n- 任何物品等级高于上限的队员招募"
     }
   },
   "NoTankYou": {
@@ -2990,7 +2990,7 @@
   "Ntfynder": {
     "Punchline": {
       "Original": "Mobile push notifications for the Party Finder. Alternative to PushyFinder without need for paid app or any hastle",
-      "Translated": "任务搜索器移动端推送通知。PushyFinder 的替代方案，无需付费应用，使用便捷。"
+      "Translated": "为队员招募提供移动端推送通知。PushyFinder 的替代品，无需付费应用或任何繁琐操作。"
     },
     "Description": {
       "Original": "A plugin that uses Ntfy (https://ntfy.sh/) to send mobile push notifications when party members join or leave, or when a duty finder queue is initiated. Forked from PushyFinder.",
@@ -3230,11 +3230,11 @@
   "PFSearch": {
     "Punchline": {
       "Original": "Find party finder groups easier.",
-      "Translated": "更轻松地寻找招募板队伍。"
+      "Translated": "更轻松地寻找队员招募队伍。"
     },
     "Description": {
       "Original": "/pf\n/pf on\n/pf off\n\nThis plugin allows you to search for parties based on their descriptions. When you refresh the party finder, if any parties meet your search criteria, a notification sound will play and a link to each party will be displayed in the chat window.\n\nThis plugin will NOT automatically scan PF for you, it only runs additional search logic when you hit the refresh button.",
-      "Translated": "/pf\n/pf on\n/pf off\n\n此插件允许你根据招募描述搜索招募板。当你刷新招募板时，如果有招募符合你的搜索条件，将会播放提示音，并在聊天栏中显示该招募的链接。\n\n此插件不会为你自动扫描招募板，它仅在你点击刷新按钮时运行额外的搜索逻辑。"
+      "Translated": "/pf\n/pf on\n/pf off\n\n该插件允许你根据描述搜索队伍。当你刷新队员招募时，如果有队伍符合你的搜索条件，将播放提示音并在聊天窗口中显示每个队伍的链接。\n\n该插件不会自动为你扫描队员招募，它仅在你点击刷新按钮时运行额外的搜索逻辑。"
     }
   },
   "Photobooth": {
@@ -3370,7 +3370,7 @@
   "PushyFinder": {
     "Punchline": {
       "Original": "Mobile push notifications for the Party Finder.",
-      "Translated": "招募板的移动端推送通知。"
+      "Translated": "为队员招募提供移动端推送通知。"
     },
     "Description": {
       "Original": "A plugin that uses Pushover (https://pushover.net), Discord, SimplePush (http://simplepush.io), or Ntfy (https://ntfy.sh) to send mobile push notifications when party members join or leave, or when a duty finder queue is initiated.",
@@ -3574,7 +3574,7 @@
     },
     "Description": {
       "Original": "Uploads the PF listings you retrieve to the crowdsourced Remote Party Finder website (https://xivpf.com/).",
-      "Translated": "将你获取的招募板信息上传至众包远程招募板网站 (https://xivpf.com/)。"
+      "Translated": "将你获取的队员招募列表上传到众包远程队员招募网站 (https://xivpf.com/)。"
     }
   },
   "RenderAdjust": {
