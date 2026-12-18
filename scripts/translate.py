@@ -40,7 +40,7 @@ CJK = re.compile(r"[\u4e00-\u9fff]")
 
 SYSTEM_PROMPT = """你是《最终幻想14》（FFXIV）国服玩家社区的译者，负责把 Dalamud 插件的简介翻译成简体中文。
 要求：
-- 准确、自然、简洁，符合中文玩家的说法；游戏内名词使用国服官方译名（如 Duty Finder=任务搜索器，Retainer=雇员，Glamour=幻化，Hotbar=热键栏）。
+- 准确、自然、简洁，符合中文玩家的说法；游戏内名词使用国服官方译名（如 Duty Finder=任务搜索器，Retainer=雇员，Glamour=投影，Glamour Dresser=投影台，Glamour Plate=投影模板，Hotbar=热键栏）。
 - 不翻译：插件名、命令（以 / 开头）、URL、代码、按键名、作者名、版本号。
 - 保留原文的换行和 Markdown 格式。
 - 不添加原文没有的内容，不加解释。
