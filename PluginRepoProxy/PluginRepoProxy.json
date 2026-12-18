@@ -3,7 +3,7 @@
   "RepoUrl": "https://github.com/FlamencoL/PluginRepoProxy",
   "Name": "PluginRepoProxy",
   "Punchline": "让插件仓库的 GitHub 请求走本机代理，绕开加速器。",
-  "Description": "在国外开着加速器玩国服时，让卫月的插件仓库和插件下载请求经自带的中转程序绕开加速器。附带主库插件简介中文机翻。\n命令：/pluginrepoproxy",
+  "Description": "让卫月的插件仓库和插件下载请求经自带的中转程序绕开加速器。附带主库插件简介中文机翻。",
   "ApplicableVersion": "any",
   "LoadPriority": 1000,
   "LoadSync": true,
