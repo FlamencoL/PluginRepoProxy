@@ -1,0 +1,17 @@
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>0.1.0.0</Version>
+    <AssemblyName>PluginRepoProxy</AssemblyName>
+    <RootNamespace>PluginRepoProxy</RootNamespace>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!--
+    The SDK looks for Dalamud under %AppData%\XIVLauncher (global client). For the CN client (卫月),
+    fall back to %AppData%\XIVLauncherCN unless DALAMUD_HOME is set explicitly.
+  -->
+  <PropertyGroup Condition="'$(DALAMUD_HOME)' == '' And Exists('$(AppData)\XIVLauncherCN\addon\Hooks\dev\')">
+    <DalamudLibPath>$(AppData)\XIVLauncherCN\addon\Hooks\dev\</DalamudLibPath>
+  </PropertyGroup>
+</Project>

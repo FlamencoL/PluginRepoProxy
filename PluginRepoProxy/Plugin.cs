@@ -1,0 +1,124 @@
+using System;
+using System.Linq;
+using Dalamud.Game.Command;
+using Dalamud.Interface.Windowing;
+using Dalamud.IoC;
+using Dalamud.Plugin;
+using Dalamud.Plugin.Services;
+using PluginRepoProxy.Interop;
+using PluginRepoProxy.Net;
+using PluginRepoProxy.Windows;
+
+namespace PluginRepoProxy;
+
+public sealed class Plugin : IDalamudPlugin
+{
+    private const string CommandName = "/pluginrepoproxy";
+
+    // Plugins that also replace these HttpClients. Running both makes them fight over the same fields.
+    private static readonly string[] ConflictingPlugins = ["FuckDalamudCN", "FastDalamudCN", "ProxyPlugin"];
+    private static readonly TimeSpan ConflictCheckInterval = TimeSpan.FromSeconds(3);
+
+    [PluginService] internal static IDalamudPluginInterface PluginInterface { get; private set; } = null!;
+    [PluginService] internal static IFramework Framework { get; private set; } = null!;
+    [PluginService] internal static ICommandManager CommandManager { get; private set; } = null!;
+    [PluginService] internal static IPluginLog Log { get; private set; } = null!;
+
+    private readonly WindowSystem windowSystem = new("PluginRepoProxy");
+    private readonly ConfigWindow configWindow;
+    private readonly RoutingHandler routing;
+    private readonly ClientHijacker hijacker;
+
+    private DateTime nextConflictCheck;
+    private string? conflict;
+
+    public Plugin()
+    {
+        Configuration = PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
+
+        RequestLog = new RequestLog();
+        Bridge = new DalamudBridge(PluginInterface);
+        foreach (var problem in Bridge.Problems)
+            Log.Warning($"[PluginRepoProxy] {problem}");
+
+        routing = new RoutingHandler(Configuration, Bridge.HappyEyeballs, RequestLog, Log);
+        hijacker = new ClientHijacker(Bridge, routing, Log);
+
+        configWindow = new ConfigWindow(this, routing, hijacker);
+        windowSystem.AddWindow(configWindow);
+
+        PluginInterface.UiBuilder.Draw += windowSystem.Draw;
+        PluginInterface.UiBuilder.OpenConfigUi += configWindow.Toggle;
+        PluginInterface.UiBuilder.OpenMainUi += configWindow.Toggle;
+        Framework.Update += OnFrameworkUpdate;
+
+        CommandManager.AddHandler(CommandName, new CommandInfo((_, _) => configWindow.Toggle())
+        {
+            HelpMessage = "打开 PluginRepoProxy 设置与诊断窗口",
+        });
+    }
+
+    public Configuration Configuration { get; }
+
+    public RequestLog RequestLog { get; }
+
+    internal DalamudBridge Bridge { get; }
+
+    public string? Conflict => conflict;
+
+    /// <summary>Persists settings and applies them; optionally refetches repos through the new route.</summary>
+    public void SaveAndApply(bool reloadRepos)
+    {
+        PluginInterface.SavePluginConfig(Configuration);
+        routing.Reconfigure();
+        if (reloadRepos)
+            hijacker.RequestReload();
+    }
+
+    public void ReloadRepos() => hijacker.RequestReload();
+
+    public void Dispose()
+    {
+        Framework.Update -= OnFrameworkUpdate;
+        CommandManager.RemoveHandler(CommandName);
+        PluginInterface.UiBuilder.Draw -= windowSystem.Draw;
+        PluginInterface.UiBuilder.OpenConfigUi -= configWindow.Toggle;
+        PluginInterface.UiBuilder.OpenMainUi -= configWindow.Toggle;
+        windowSystem.RemoveAllWindows();
+
+        // Restore Dalamud's clients first. The routing handler is intentionally not disposed:
+        // a request already in flight may still be running through it.
+        hijacker.Dispose();
+    }
+
+    private void OnFrameworkUpdate(IFramework framework)
+    {
+        if (DateTime.UtcNow >= nextConflictCheck)
+        {
+            nextConflictCheck = DateTime.UtcNow + ConflictCheckInterval;
+            conflict = FindConflict();
+        }
+
+        var shouldBeActive = Configuration.Enabled && routing.ConfigError == null;
+        hijacker.Tick(shouldBeActive, conflict);
+    }
+
+    private static string? FindConflict()
+    {
+        try
+        {
+            var loaded = PluginInterface.InstalledPlugins
+                .Where(p => p.IsLoaded && ConflictingPlugins.Contains(p.InternalName, StringComparer.OrdinalIgnoreCase))
+                .Select(p => p.Name)
+                .ToList();
+
+            return loaded.Count == 0
+                ? null
+                : $"检测到 {string.Join("、", loaded)} 已启用，它也会改动 Dalamud 的插件仓库/下载请求，两者会互相干扰。请先禁用它，PluginRepoProxy 才会接管。";
+        }
+        catch
+        {
+            return null;
+        }
+    }
+}

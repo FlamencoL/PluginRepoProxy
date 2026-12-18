@@ -1,0 +1,85 @@
+# Builds the plugin on every push / PR and uploads it as a workflow artifact.
+#
+# Reference assemblies: goatcorp's public Dalamud build. It is the same assembly version as the
+# CN fork (15.0.4.3 at the time of writing), so the public API matches; the CN-specific internals
+# are only reached through reflection at runtime, never at compile time.
+
+name: Build
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  DOTNET_VERSION: "10.0.x"
+  DALAMUD_DISTRIB_URL: "https://goatcorp.github.io/dalamud-distrib/latest.zip"
+  PLUGIN_PROJECT: "PluginRepoProxy/PluginRepoProxy.csproj"
+  PLUGIN_NAME: "PluginRepoProxy"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Download Dalamud
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP "dalamud"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          Invoke-WebRequest -Uri $env:DALAMUD_DISTRIB_URL -OutFile (Join-Path $env:RUNNER_TEMP "dalamud.zip")
+          Expand-Archive -Force (Join-Path $env:RUNNER_TEMP "dalamud.zip") $dir
+          $ver = (Get-Item (Join-Path $dir "Dalamud.dll")).VersionInfo.FileVersion
+          Write-Host "Dalamud reference version: $ver"
+          "DALAMUD_HOME=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Build
+        shell: pwsh
+        run: |
+          dotnet build $env:PLUGIN_PROJECT -c Release --nologo
+          if ($LASTEXITCODE -ne 0) { throw "Build failed" }
+
+      - name: Locate output
+        id: out
+        shell: pwsh
+        run: |
+          $dll = Get-ChildItem -Path PluginRepoProxy/bin -Recurse -Filter "$env:PLUGIN_NAME.dll" |
+                 Where-Object { $_.FullName -notmatch '\\obj\\' } |
+                 Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          if (-not $dll) { throw "$env:PLUGIN_NAME.dll not found" }
+          $zip = Get-ChildItem -Path PluginRepoProxy/bin -Recurse -Filter latest.zip |
+                 Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          Write-Host "dll dir: $($dll.Directory.FullName)"
+          Write-Host "zip:     $($zip.FullName)"
+          "dir=$($dll.Directory.FullName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "zip=$($zip.FullName)"           | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      # Unpacked build: point Dalamud's dev plugin path at PluginRepoProxy.dll after extracting.
+      - name: Upload plugin (dev plugin folder)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.PLUGIN_NAME }}-${{ github.sha }}
+          path: |
+            ${{ steps.out.outputs.dir }}/*.dll
+            ${{ steps.out.outputs.dir }}/*.json
+            ${{ steps.out.outputs.dir }}/*.pdb
+          if-no-files-found: error
+
+      # Packaged build as produced by DalamudPackager (for a future plugin repo / release).
+      - name: Upload plugin (packaged zip)
+        if: steps.out.outputs.zip != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.PLUGIN_NAME }}-latest-zip-${{ github.sha }}
+          path: ${{ steps.out.outputs.zip }}
