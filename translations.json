@@ -1087,8 +1087,8 @@
       "Translated": "轻松追踪每日和每周任务。"
     },
     "Description": {
-      "Original": "Automatically track and complete many daily and weekly tasks",
-      "Translated": "自动追踪并完成许多每日和每周任务。"
+      "Original": "Automatically track the completion status of many daily and weekly tasks",
+      "Translated": "自动追踪各种日常和周常任务的完成情况"
     }
   },
   "Dalamud.CharacterSync": {
@@ -3577,6 +3577,16 @@
       "Translated": "将你获取的队员招募列表上传到众包远程队员招募网站 (https://xivpf.com/)。"
     }
   },
+  "RemoveDuplicatePF": {
+    "Punchline": {
+      "Original": "Hide duplicate Party Finder ads. Each repeated listing shows once, with a count.",
+      "Translated": "隐藏重复的队员招募广告。每个重复的条目仅显示一次，并带有计数。"
+    },
+    "Description": {
+      "Original": "This plugin removes duplicate Party Finder listings. Entries with duplicates are shown once and are marked with a count [n] representing the number of copies that were found. The total number of repeated entries is shown in the title bar.\n\nThis plugin has no settings.",
+      "Translated": "此插件会移除重复的队员招募条目。有重复的条目将只显示一次，并标记一个代表发现副本身数的计数 [n]。标题栏中会显示重复条目的总数。\n\n此插件没有设置选项。"
+    }
+  },
   "RenderAdjust": {
     "Punchline": {
       "Original": "Dynamically adjust your object rendering settings.",
@@ -3893,8 +3903,8 @@
       "Translated": "一款为高阶用户设计的简洁紧凑的市场布告板插件。"
     },
     "Description": {
-      "Original": "A niche plugin designed to be user-friendly and multi-functional with rich customisation options, for power users.\n\nHighlights:\n  - Compact UI and user theme\n  - Customisable search options\n  - Rich ways for plugin interaction\n\nCheck out the 'Introduction' on Config Window for documentation.",
-      "Translated": "一款专为高阶用户设计，兼顾易用性与多功能性，并提供丰富自定义选项的小众插件。\n\n亮点：\n  - 紧凑的 UI 和用户主题\n  - 可自定义的搜索选项\n  - 丰富的插件交互方式\n\n请查看配置窗口中的“简介”以获取文档。"
+      "Original": "A niche plugin designed to be user-friendly and multi-functional with rich customisation options, for power users.\n\nHighlights:\n  - Compact UI and user theme\n  - Customisable search options\n  - Rich ways for plugin interaction\n\nCheck out the 'Help' tab in settings for a quick reference.",
+      "Translated": "一个专为硬核用户设计的小众插件，兼具易用性与多功能性，并提供丰富的自定义选项。\n\n亮点：\n  - 紧凑的 UI 和用户主题\n  - 可自定义的搜索选项\n  - 丰富的插件交互方式\n\n请查看设置中的“帮助”页签以获取快速参考。"
     }
   },
   "SimpleTodo": {
