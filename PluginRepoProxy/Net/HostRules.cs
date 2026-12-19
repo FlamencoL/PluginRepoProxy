@@ -5,8 +5,10 @@ using System.Linq;
 namespace PluginRepoProxy.Net;
 
 /// <summary>
-/// Whitelist of domain suffixes that should go through the proxy. Everything else, including IP
-/// literals, loopback and LAN hosts, is never proxied.
+/// Decides which destinations go through the proxy.
+///  - Whitelist: only the built-in suffixes plus the user's extra ones.
+///  - All: every destination except the user's excluded suffixes.
+/// In both modes IP literals, loopback and LAN host names are never proxied.
 /// </summary>
 public sealed class HostRules
 {
@@ -21,38 +23,70 @@ public sealed class HostRules
         "github.io",
     ];
 
-    private readonly string[] suffixes;
+    // Names that only resolve on the local network.
+    private static readonly string[] LocalSuffixes = ["local", "lan", "home", "internal", "home.arpa", "localdomain"];
 
-    public HostRules(IEnumerable<string>? extra)
+    private readonly RouteMode mode;
+    private readonly string[] included;
+    private readonly string[] excluded;
+
+    public HostRules(RouteMode mode, IEnumerable<string>? extra, IEnumerable<string>? excluded)
     {
-        suffixes = BuiltIn
-            .Concat(extra ?? [])
-            .Select(Normalize)
-            .Where(s => s.Length > 0)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToArray();
+        this.mode = mode;
+        included = Clean(BuiltIn.Concat(extra ?? []));
+        this.excluded = Clean(excluded ?? []);
     }
 
-    public IReadOnlyList<string> Suffixes => suffixes;
+    /// <summary>Whitelist of exactly these hosts (plus the built-in ones); used by the probe.</summary>
+    public HostRules(IEnumerable<string> hosts) : this(RouteMode.Whitelist, hosts, null)
+    {
+    }
+
+    public RouteMode Mode => mode;
+
+    public IReadOnlyList<string> Suffixes => included;
+
+    public IReadOnlyList<string> Excluded => excluded;
 
     public bool Matches(Uri uri)
     {
         if (uri.HostNameType is not UriHostNameType.Dns || uri.IsLoopback)
             return false;
 
-        var host = uri.IdnHost;
+        var host = uri.IdnHost.TrimEnd('.');
+        if (IsLocalName(host))
+            return false;
+
+        return mode == RouteMode.All
+            ? !MatchesAny(host, excluded)
+            : MatchesAny(host, included);
+    }
+
+    private static bool IsLocalName(string host) =>
+        !host.Contains('.') || LocalSuffixes.Any(s => SuffixMatch(host, s));
+
+    private static bool MatchesAny(string host, string[] suffixes)
+    {
         foreach (var s in suffixes)
         {
-            if (host.Equals(s, StringComparison.OrdinalIgnoreCase))
-                return true;
-            if (host.Length > s.Length
-                && host.EndsWith(s, StringComparison.OrdinalIgnoreCase)
-                && host[host.Length - s.Length - 1] == '.')
+            if (SuffixMatch(host, s))
                 return true;
         }
 
         return false;
     }
+
+    private static bool SuffixMatch(string host, string suffix) =>
+        host.Equals(suffix, StringComparison.OrdinalIgnoreCase) ||
+        (host.Length > suffix.Length
+         && host.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)
+         && host[host.Length - suffix.Length - 1] == '.');
+
+    private static string[] Clean(IEnumerable<string> list) =>
+        list.Select(Normalize)
+            .Where(s => s.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
 
     private static string Normalize(string s)
     {

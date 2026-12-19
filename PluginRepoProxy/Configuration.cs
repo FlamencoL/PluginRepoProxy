@@ -30,6 +30,16 @@ public enum RelayLaunchMode
     Direct,
 }
 
+// Saved as numbers in the config file: do not reorder.
+public enum RouteMode
+{
+    /// <summary>Only the built-in GitHub domains plus ExtraHosts go through the proxy.</summary>
+    Whitelist,
+
+    /// <summary>Everything goes through the proxy except ExcludedHosts.</summary>
+    All,
+}
+
 [Serializable]
 public sealed class Configuration : IPluginConfiguration
 {
@@ -60,8 +70,14 @@ public sealed class Configuration : IPluginConfiguration
     /// <summary>Extra domain suffixes to route through the proxy, in addition to the built-in GitHub list.</summary>
     public List<string> ExtraHosts { get; set; } = new();
 
+    /// <summary>Which requests go through the proxy. IP, loopback and LAN hosts never do.</summary>
+    public RouteMode Route { get; set; } = RouteMode.Whitelist;
+
+    /// <summary>Domain suffixes that stay on the original path in <see cref="RouteMode.All"/>.</summary>
+    public List<string> ExcludedHosts { get; set; } = new();
+
     /// <summary>
-    /// Also route other plugins' requests to whitelisted hosts through our exit, by becoming the
+    /// Also route other plugins' requests that match the rules through our exit, by becoming the
     /// process-wide default proxy. Off by default: it affects every plugin.
     /// </summary>
     public bool ProxyOtherPlugins { get; set; }

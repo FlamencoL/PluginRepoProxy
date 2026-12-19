@@ -9,7 +9,7 @@ namespace PluginRepoProxy.Net;
 
 /// <summary>
 /// Optional, off by default: becomes the process-wide default proxy (HttpClient.DefaultProxy and
-/// WebRequest.DefaultWebProxy), so other plugins' requests to whitelisted hosts also leave through
+/// WebRequest.DefaultWebProxy), so other plugins' requests that match the current rules (whitelist or all-except-excluded) also leave through
 /// our exit. Everything else is handed to whatever default proxy was there before (normally the
 /// Windows system proxy), so non-whitelisted traffic behaves exactly as without this plugin.
 ///

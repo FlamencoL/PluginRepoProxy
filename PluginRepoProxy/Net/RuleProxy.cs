@@ -11,11 +11,17 @@ namespace PluginRepoProxy.Net;
 public sealed class RuleProxy : IWebProxy
 {
     private readonly HostRules rules;
+    private readonly bool webPortsOnly;
 
-    public RuleProxy(Uri proxyUri, HostRules rules)
+    /// <param name="webPortsOnly">
+    /// The built-in relay only tunnels to ports 443 and 80; other ports stay on the original path
+    /// instead of being refused by the relay.
+    /// </param>
+    public RuleProxy(Uri proxyUri, HostRules rules, bool webPortsOnly = false)
     {
         ProxyUri = proxyUri;
         this.rules = rules;
+        this.webPortsOnly = webPortsOnly;
 
         if (!string.IsNullOrEmpty(proxyUri.UserInfo))
         {
@@ -30,7 +36,8 @@ public sealed class RuleProxy : IWebProxy
 
     public ICredentials? Credentials { get; set; }
 
-    public bool ShouldProxy(Uri destination) => rules.Matches(destination);
+    public bool ShouldProxy(Uri destination) =>
+        (!webPortsOnly || destination.Port is 443 or 80) && rules.Matches(destination);
 
     public Uri? GetProxy(Uri destination) => ShouldProxy(destination) ? ProxyUri : null;
 

@@ -26,6 +26,7 @@ internal sealed class ConfigWindow : Window
 
     private string proxyUrl;
     private string extraHosts;
+    private string excludedHosts;
     private int relayPort;
     private int timeoutSeconds;
     private volatile string probeProxy = "未测试";
@@ -43,6 +44,7 @@ internal sealed class ConfigWindow : Window
         var cfg = plugin.Configuration;
         proxyUrl = cfg.ProxyUrl;
         extraHosts = string.Join("\n", cfg.ExtraHosts);
+        excludedHosts = string.Join("\n", cfg.ExcludedHosts);
         relayPort = cfg.RelayPort;
         timeoutSeconds = cfg.ProxyConnectTimeoutSeconds;
 
@@ -224,22 +226,54 @@ internal sealed class ConfigWindow : Window
     {
         var cfg = plugin.Configuration;
 
-        if (ImGui.CollapsingHeader("走代理的域名（白名单）"))
+        ImGui.TextUnformatted("走出口的请求：");
+        ImGui.SameLine();
+        if (ImGui.RadioButton("只代理白名单域名（推荐）", cfg.Route == RouteMode.Whitelist))
         {
-            ImGui.TextUnformatted("内置（含所有子域名）：" + string.Join("、", HostRules.BuiltIn));
-            ImGui.TextUnformatted("额外域名，每行一个（含子域名）：");
-            ImGui.InputTextMultiline("##extraHosts", ref extraHosts, 4096, new Vector2(-1, 80));
-            if (ImGui.Button("保存域名"))
+            cfg.Route = RouteMode.Whitelist;
+            plugin.SaveAndApply(reloadRepos: true);
+        }
+
+        ImGui.SameLine();
+        if (ImGui.RadioButton("代理全部请求", cfg.Route == RouteMode.All))
+        {
+            cfg.Route = RouteMode.All;
+            plugin.SaveAndApply(reloadRepos: true);
+        }
+
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip("插件仓库、插件下载和图标请求全部经出口发出，排除列表里的域名除外。\n" +
+                             "放在国内服务器上的仓库经出口可能反而更慢，可以把它们加进排除列表。");
+
+        if (cfg.Route == RouteMode.Whitelist)
+        {
+            if (ImGui.CollapsingHeader("白名单"))
             {
-                cfg.ExtraHosts = extraHosts
-                    .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                    .ToList();
+                ImGui.TextUnformatted("内置（含所有子域名）：" + string.Join("、", HostRules.BuiltIn));
+                ImGui.TextUnformatted("额外域名，每行一个（含子域名）：");
+                ImGui.InputTextMultiline("##extraHosts", ref extraHosts, 4096, new Vector2(-1, 80));
+                if (ImGui.Button("保存白名单"))
+                {
+                    cfg.ExtraHosts = SplitLines(extraHosts);
+                    plugin.SaveAndApply(reloadRepos: true);
+                }
+            }
+        }
+        else if (ImGui.CollapsingHeader("排除列表"))
+        {
+            ImGui.TextUnformatted("这些域名（含子域名）不经出口，按原路径发送，每行一个：");
+            ImGui.InputTextMultiline("##excludedHosts", ref excludedHosts, 4096, new Vector2(-1, 80));
+            if (ImGui.Button("保存排除列表"))
+            {
+                cfg.ExcludedHosts = SplitLines(excludedHosts);
                 plugin.SaveAndApply(reloadRepos: true);
             }
         }
 
+        ImGui.TextColored(ImGuiColors.DalamudGrey, "localhost、局域网主机名和 IP 地址始终按原路径发送。");
+
         var others = cfg.ProxyOtherPlugins;
-        if (ImGui.Checkbox("其他插件的白名单请求也绕过加速器（实验性）", ref others))
+        if (ImGui.Checkbox("其他插件的请求也按此规则绕过加速器（实验性）", ref others))
         {
             cfg.ProxyOtherPlugins = others;
             plugin.SaveAndApply(reloadRepos: false);
@@ -247,8 +281,8 @@ internal sealed class ConfigWindow : Window
 
         if (ImGui.IsItemHovered())
             ImGui.SetTooltip(
-                "把本插件设为整个游戏进程的默认代理：其他插件访问白名单域名时，也经同一个出口发出；\n" +
-                "其他请求照旧交给系统原来的代理设置。影响所有插件，默认关闭。\n" +
+                "把本插件设为整个游戏进程的默认代理：其他插件的请求按上面的规则决定是否经同一个出口发出；\n" +
+                "不经出口的请求照旧交给系统原来的代理设置。影响所有插件，默认关闭。\n" +
                 "不覆盖：自己指定代理或不用代理的插件、WebSocket/内置浏览器等不走默认代理的连接、\n" +
                 "开启前已经发过请求的连接（重新加载那个插件或重启游戏后生效）。\n" +
                 "这些请求不会出现在下面的请求记录里。");
@@ -263,11 +297,18 @@ internal sealed class ConfigWindow : Window
                 ImGui.TextColored(ImGuiColors.DalamudYellow, "出口未就绪，暂按原样发送");
             else
                 ImGui.TextColored(ImGuiColors.DalamudGrey, "未生效");
+
+            if (cfg.Route == RouteMode.All)
+                ImGui.TextColored(ImGuiColors.DalamudYellow,
+                    "注意：现在游戏进程里所有插件的 HTTP 请求（排除列表、局域网和 IP 地址除外）都会经出口发出。");
         }
 
         if (ImGui.Button("立即刷新插件仓库"))
             plugin.ReloadRepos();
     }
+
+    private static System.Collections.Generic.List<string> SplitLines(string text) =>
+        text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
 
     private void DrawTranslation()
     {

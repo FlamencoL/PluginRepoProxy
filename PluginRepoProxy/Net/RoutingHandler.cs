@@ -67,8 +67,8 @@ public sealed class RoutingHandler : HttpMessageHandler
         else
         {
             ConfigError = null;
-            rulesSnapshot = new HostRules(config.ExtraHosts);
-            var ruleProxy = new RuleProxy(proxyUri, rulesSnapshot);
+            rulesSnapshot = new HostRules(config.Route, config.ExtraHosts, config.ExcludedHosts);
+            var ruleProxy = new RuleProxy(proxyUri, rulesSnapshot, webPortsOnly: config.Exit == ExitMode.BuiltInRelay);
             proxyLeg = new ProxyLeg(ruleProxy, CreateProxyInvoker(ruleProxy));
         }
 
