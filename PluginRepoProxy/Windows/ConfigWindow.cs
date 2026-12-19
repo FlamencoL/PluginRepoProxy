@@ -238,6 +238,33 @@ internal sealed class ConfigWindow : Window
             }
         }
 
+        var others = cfg.ProxyOtherPlugins;
+        if (ImGui.Checkbox("其他插件的白名单请求也绕过加速器（实验性）", ref others))
+        {
+            cfg.ProxyOtherPlugins = others;
+            plugin.SaveAndApply(reloadRepos: false);
+        }
+
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip(
+                "把本插件设为整个游戏进程的默认代理：其他插件访问白名单域名时，也经同一个出口发出；\n" +
+                "其他请求照旧交给系统原来的代理设置。影响所有插件，默认关闭。\n" +
+                "不覆盖：自己指定代理或不用代理的插件、WebSocket/内置浏览器等不走默认代理的连接、\n" +
+                "开启前已经发过请求的连接（重新加载那个插件或重启游戏后生效）。\n" +
+                "这些请求不会出现在下面的请求记录里。");
+
+        if (cfg.ProxyOtherPlugins)
+        {
+            ImGui.SameLine();
+            var g = plugin.GlobalProxy;
+            if (g.Active)
+                ImGui.TextColored(ImGuiColors.HealerGreen, "生效中");
+            else if (g.Installed)
+                ImGui.TextColored(ImGuiColors.DalamudYellow, "出口未就绪，暂按原样发送");
+            else
+                ImGui.TextColored(ImGuiColors.DalamudGrey, "未生效");
+        }
+
         if (ImGui.Button("立即刷新插件仓库"))
             plugin.ReloadRepos();
     }

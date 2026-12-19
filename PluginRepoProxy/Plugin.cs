@@ -55,6 +55,7 @@ public sealed class Plugin : IDalamudPlugin
         Translations.LoadCache();
         var translating = new TranslatingHandler(routing, Translations, Configuration, Log);
         hijacker = new ClientHijacker(Bridge, routing, translating, Log);
+        GlobalProxy = new GlobalProxy(routing);
         relay = new RelayManager(
             Configuration,
             PluginInterface.AssemblyLocation.Directory!.FullName,
@@ -80,6 +81,8 @@ public sealed class Plugin : IDalamudPlugin
     public RequestLog RequestLog { get; }
 
     public Translations Translations { get; }
+
+    public GlobalProxy GlobalProxy { get; }
 
     internal DalamudBridge Bridge { get; }
 
@@ -108,6 +111,9 @@ public sealed class Plugin : IDalamudPlugin
         // Restore Dalamud's clients first. The routing handler is intentionally not disposed:
         // a request already in flight may still be running through it.
         hijacker.Dispose();
+        // Other plugins' handlers may keep our proxy object; from now on it only delegates to the
+        // previous default proxy.
+        GlobalProxy.Detach();
         relay.Dispose();
     }
 
@@ -126,6 +132,12 @@ public sealed class Plugin : IDalamudPlugin
         var exitReady = Configuration.Exit == ExitMode.CustomProxy || relay.IsRunning;
         var shouldBeActive = Configuration.Enabled && routing.ConfigError == null && exitReady;
         hijacker.Tick(shouldBeActive, conflict);
+
+        // Installed as the default proxy while the option is on; sends whitelisted requests to our
+        // exit only while it is ready, otherwise passes everything to the previous default proxy.
+        GlobalProxy.Update(
+            Configuration.ProxyOtherPlugins && Configuration.Enabled && conflict == null,
+            shouldBeActive);
 
         MaybeRefreshTranslations();
     }

@@ -51,6 +51,9 @@ public sealed class RoutingHandler : HttpMessageHandler
 
     private HostRules? rulesSnapshot;
 
+    /// <summary>The current whitelist + exit (null if the proxy URL is invalid).</summary>
+    public RuleProxy? CurrentProxy => proxyLeg?.Proxy;
+
     /// <summary>Rebuilds the proxy leg from the current configuration.</summary>
     public void Reconfigure()
     {

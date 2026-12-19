@@ -60,6 +60,12 @@ public sealed class Configuration : IPluginConfiguration
     /// <summary>Extra domain suffixes to route through the proxy, in addition to the built-in GitHub list.</summary>
     public List<string> ExtraHosts { get; set; } = new();
 
+    /// <summary>
+    /// Also route other plugins' requests to whitelisted hosts through our exit, by becoming the
+    /// process-wide default proxy. Off by default: it affects every plugin.
+    /// </summary>
+    public bool ProxyOtherPlugins { get; set; }
+
     /// <summary>Replace main repo plugin descriptions with machine translations.</summary>
     public bool TranslateDescriptions { get; set; } = true;
 
