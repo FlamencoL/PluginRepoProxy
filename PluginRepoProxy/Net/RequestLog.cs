@@ -13,6 +13,12 @@ public enum Route
 
     /// <summary>Proxy failed, retried on the direct path.</summary>
     Fallback,
+
+    /// <summary>Another plugin's request, sent to our exit via the default proxy.</summary>
+    OtherProxy,
+
+    /// <summary>Another plugin's request that asked our default proxy and was left on its original path.</summary>
+    OtherDirect,
 }
 
 public sealed record RequestLogEntry(

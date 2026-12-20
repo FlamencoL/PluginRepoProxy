@@ -55,7 +55,11 @@ public sealed class Plugin : IDalamudPlugin
         Translations.LoadCache();
         var translating = new TranslatingHandler(routing, Translations, Configuration, Log);
         hijacker = new ClientHijacker(Bridge, routing, translating, Log);
-        GlobalProxy = new GlobalProxy(routing);
+        GlobalProxy = new GlobalProxy(routing, RequestLog);
+        // Take over the default proxy right away (passing everything through until our exit is
+        // ready), so plugins loaded after us capture it on their first request.
+        conflict = FindConflict();
+        GlobalProxy.Update(Configuration.ProxyOtherPlugins && Configuration.Enabled && conflict == null, false);
         relay = new RelayManager(
             Configuration,
             PluginInterface.AssemblyLocation.Directory!.FullName,

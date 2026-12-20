@@ -285,14 +285,16 @@ internal sealed class ConfigWindow : Window
                 "不经出口的请求照旧交给系统原来的代理设置。影响所有插件，默认关闭。\n" +
                 "不覆盖：自己指定代理或不用代理的插件、WebSocket/内置浏览器等不走默认代理的连接、\n" +
                 "开启前已经发过请求的连接（重新加载那个插件或重启游戏后生效）。\n" +
-                "这些请求不会出现在下面的请求记录里。");
+                "其他插件的请求在请求记录里显示为“其他→代理”或“其他→原路径”（没有状态码和耗时）。");
 
         if (cfg.ProxyOtherPlugins)
         {
             ImGui.SameLine();
             var g = plugin.GlobalProxy;
-            if (g.Active)
-                ImGui.TextColored(ImGuiColors.HealerGreen, "生效中");
+            if (g.Installed && !g.IsCurrentDefault)
+                ImGui.TextColored(ImGuiColors.DalamudRed, "默认代理已被其他程序替换，未生效");
+            else if (g.Active)
+                ImGui.TextColored(ImGuiColors.HealerGreen, "生效中（其他插件的请求显示在请求记录里）");
             else if (g.Installed)
                 ImGui.TextColored(ImGuiColors.DalamudYellow, "出口未就绪，暂按原样发送");
             else
@@ -368,7 +370,7 @@ internal sealed class ConfigWindow : Window
 
     private void DrawLog()
     {
-        ImGui.TextUnformatted("请求记录（仅 Dalamud 插件仓库/下载/图标）");
+        ImGui.TextUnformatted("请求记录（Dalamud 插件仓库/下载/图标；开启“其他插件”开关后也包括其他插件）");
         ImGui.SameLine();
         if (ImGui.SmallButton("清空"))
             plugin.RequestLog.Clear();
@@ -381,7 +383,7 @@ internal sealed class ConfigWindow : Window
 
         ImGui.TableSetupScrollFreeze(0, 1);
         ImGui.TableSetupColumn("时间", ImGuiTableColumnFlags.WidthFixed, 60);
-        ImGui.TableSetupColumn("路径", ImGuiTableColumnFlags.WidthFixed, 60);
+        ImGui.TableSetupColumn("路径", ImGuiTableColumnFlags.WidthFixed, 90);
         ImGui.TableSetupColumn("状态", ImGuiTableColumnFlags.WidthFixed, 45);
         ImGui.TableSetupColumn("耗时", ImGuiTableColumnFlags.WidthFixed, 60);
         ImGui.TableSetupColumn("URL", ImGuiTableColumnFlags.WidthStretch);
@@ -395,12 +397,13 @@ internal sealed class ConfigWindow : Window
             ImGui.TableNextColumn();
             ImGui.TextColored(RouteColor(e.Route), RouteName(e.Route));
             ImGui.TableNextColumn();
+            var other = e.Route is Route.OtherProxy or Route.OtherDirect;
             if (e.Error != null)
                 ImGui.TextColored(ImGuiColors.DalamudRed, "失败");
             else
-                ImGui.TextUnformatted(e.Status.ToString());
+                ImGui.TextUnformatted(other ? "-" : e.Status.ToString());
             ImGui.TableNextColumn();
-            ImGui.TextUnformatted($"{e.ElapsedMs} ms");
+            ImGui.TextUnformatted(other ? "-" : $"{e.ElapsedMs} ms");
             ImGui.TableNextColumn();
             ImGui.TextUnformatted(e.Url);
             if (ImGui.IsItemHovered())
@@ -422,12 +425,14 @@ internal sealed class ConfigWindow : Window
     {
         Route.Proxy => "代理",
         Route.Fallback => "回退",
+        Route.OtherProxy => "其他→代理",
+        Route.OtherDirect => "其他→原路径",
         _ => "原路径",
     };
 
     private static System.Numerics.Vector4 RouteColor(Route r) => r switch
     {
-        Route.Proxy => ImGuiColors.HealerGreen,
+        Route.Proxy or Route.OtherProxy => ImGuiColors.HealerGreen,
         Route.Fallback => ImGuiColors.DalamudYellow,
         _ => ImGuiColors.DalamudGrey,
     };

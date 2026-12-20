@@ -25,19 +25,24 @@ public sealed class GlobalProxy : IWebProxy
     private readonly IWebProxy? previousHttp;
     private readonly IWebProxy? previousWebRequest;
     private volatile RoutingHandler? routing;
+    private volatile RequestLog? log;
     private volatile bool active;
 
-    public GlobalProxy(RoutingHandler routing)
+    public GlobalProxy(RoutingHandler routing, RequestLog log)
     {
         this.routing = routing;
+        this.log = log;
         previousHttp = HttpClient.DefaultProxy;
         previousWebRequest = WebRequest.DefaultWebProxy;
     }
 
     public bool Installed { get; private set; }
 
-    /// <summary>True while whitelisted requests are actually being sent to our exit.</summary>
+    /// <summary>True while matching requests are actually being sent to our exit.</summary>
     public bool Active => Installed && active;
+
+    /// <summary>False if something else replaced the default proxy after we installed ourselves.</summary>
+    public bool IsCurrentDefault => ReferenceEquals(HttpClient.DefaultProxy, this);
 
     public ICredentials? Credentials
     {
@@ -81,6 +86,7 @@ public sealed class GlobalProxy : IWebProxy
     {
         Uninstall();
         routing = null;
+        log = null;
     }
 
     public Uri? GetProxy(Uri destination)
@@ -90,11 +96,28 @@ public sealed class GlobalProxy : IWebProxy
         return previousHttp?.GetProxy(destination);
     }
 
+    // SocketsHttpHandler asks IsBypassed once per request (then GetProxy if not bypassed), so this
+    // is where other plugins' requests are recorded for the UI.
     public bool IsBypassed(Uri host)
     {
-        if (Ours(host) != null)
+        var ours = Ours(host) != null;
+        Record(host, ours);
+        if (ours)
             return false;
         return previousHttp?.IsBypassed(host) ?? true;
+    }
+
+    private void Record(Uri destination, bool ours)
+    {
+        try
+        {
+            log?.Add(new RequestLogEntry(DateTime.Now, "-", destination.ToString(),
+                ours ? Route.OtherProxy : Route.OtherDirect, 0, 0, null));
+        }
+        catch
+        {
+            // diagnostics must never affect the request
+        }
     }
 
     private RuleProxy? Ours(Uri destination)
