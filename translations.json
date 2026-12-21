@@ -991,6 +991,16 @@
       "Translated": "此插件为十字热键栏的外观和操作提供多种自定义功能。\n\n- 分离左/右热键栏\n- 单独显示扩展按键控制\n- 自定义颜色和元素位置\n- 更精细地控制额外热键栏映射到的热键栏组"
     }
   },
+  "CrowdFix": {
+    "Punchline": {
+      "Original": "Smoother frame times by cutting engine overhead.",
+      "Translated": "通过降低引擎开销来使帧生成时间更加平稳。"
+    },
+    "Description": {
+      "Original": "Cuts per-frame engine overhead that causes stutter and low FPS, most noticeable in crowded areas.\nSpreads culling, skeleton animation and job joins across worker threads, and cuts waits, wake-ups, syscalls and lock contention in the job system and graphics allocator.\nSkips work nothing uses: idle GPU resource notifiers, repeated pose syncs, hidden minions' follow AI and hidden hotbar slots.\nAdds frame pacing modes for the 1/2 and 1/4 refresh rate limits on VRR and fixed refresh displays.\nEach fix can be toggled via /crowdfix\nIcon made with AI tools.",
+      "Translated": "减少导致卡顿和低帧率的每帧引擎开销，在人多拥挤的区域效果最明显。\n将剔除、骨骼动画和任务合并分散到工作线程中，并减少任务系统和图形分配器中的等待、唤醒、系统调用和锁竞争。\n跳过无人使用的计算：空闲的 GPU 资源通知器、重复的姿态同步、隐藏宠物的跟随 AI 以及隐藏的热键栏格子。\n为 VRR 和固定刷新率显示器上的 1/2 和 1/4 刷新率限制添加了帧率平稳模式。\n每一项修复都可以通过 /crowdfix 进行切换。\n图标使用 AI 工具制作。"
+    }
+  },
   "CrystalRadio": {
     "Punchline": {
       "Original": "Stream internet radio stations while playing FFXIV",
@@ -1967,8 +1977,8 @@
       "Translated": "一张扁平、极简且功能丰富的地图。"
     },
     "Description": {
-      "Original": "Replaces the in-game map with a flat, minimal ImGui map: search, lenses, filters, travel offers, window presets and dozens of small QoL tweaks. Based on Mappy by MidoriKami and harbingerftw. Open with /gratis.",
-      "Translated": "用一张扁平、极简的 ImGui 地图替换游戏内地图：包含搜索、透镜、筛选、传送建议、窗口预设以及数十项小的便利性优化。基于 MidoriKami 和 harbingerftw 开发的 Mappy。使用 /gratis 打开。"
+      "Original": "Replaces the in-game map with a flat, minimal ImGui map: search, lenses, filters, travel offers, window presets and dozens of small QoL tweaks. Based on Mappy by MidoriKami and harbingerftw. Open with /gratis.\n\nWant early Gratis updates? Testing builds get changes sooner and may have bugs or crashes. In /xlsettings → Experimental, enable Get plugin testing builds and save. In /xlplugins → Installed Plugins, right-click Gratis and select Receive plugin testing versions.",
+      "Translated": "用扁平、简洁的 ImGui 地图替换游戏内地图：包含搜索、透镜、筛选、传送提示、窗口预设以及数十项小幅便利性优化。基于 MidoriKami 和 harbingerftw 开发的 Mappy。使用 /gratis 打开。\n\n想要抢先体验 Gratis 的更新？测试版能更快获取改动，但可能会存在漏洞或崩溃。在 /xlsettings → 实验性功能中，勾选获取插件测试版并保存。在 /xlplugins → 已安装插件中，右键点击 Gratis 并选择接收插件测试版。"
     }
   },
   "Gubal": {
