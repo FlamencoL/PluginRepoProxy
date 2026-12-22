@@ -26,7 +26,7 @@ internal static class Program
 
         using var cts = new CancellationTokenSource();
 
-        // Tie our lifetime to the game: holding a handle avoids being fooled by PID reuse.
+        // Tie our lifetime to the game (see WaitForParentExitAsync).
         Process? parent = null;
         if (parentPid is { } pid)
         {
@@ -55,12 +55,13 @@ internal static class Program
 
         if (parent != null)
         {
-            _ = parent.WaitForExitAsync().ContinueWith(_ =>
+            _ = Task.Run(async () =>
             {
+                await WaitForParentExitAsync(parent);
                 Log.Write("parent process exited, shutting down");
                 cts.Cancel();
                 listener.Stop();
-            }, TaskScheduler.Default);
+            });
         }
 
         Log.Write($"listening on 127.0.0.1:{port}");
@@ -92,6 +93,60 @@ internal static class Program
 
         Log.Write("stopped");
         return 0;
+    }
+
+    /// <summary>
+    /// Waits for the game to exit. Opening the game's process handle can be denied (game running as
+    /// administrator while we are not, or security software protecting it), and .NET then reports
+    /// the process as exited at once, or throws. Neither is trusted: after the wait ends the process
+    /// list is checked, which needs no handle, and if the game is still there we poll it instead.
+    /// The process name is compared too, so a reused PID is not mistaken for the game.
+    /// </summary>
+    private static async Task WaitForParentExitAsync(Process parent)
+    {
+        var pid = parent.Id;
+        string name;
+        try
+        {
+            name = parent.ProcessName;
+        }
+        catch (InvalidOperationException)
+        {
+            return; // already gone
+        }
+
+        try
+        {
+            await parent.WaitForExitAsync();
+        }
+        catch (Exception ex)
+        {
+            Log.Write($"cannot wait on parent process {pid}: {ex.GetType().Name}: {ex.Message}");
+        }
+
+        if (!IsRunning(pid, name))
+            return;
+
+        Log.Write($"parent process {pid} still running but its handle cannot be waited on; checking every 5 s instead");
+        while (IsRunning(pid, name))
+            await Task.Delay(TimeSpan.FromSeconds(5));
+    }
+
+    private static bool IsRunning(int pid, string name)
+    {
+        try
+        {
+            using var p = Process.GetProcessById(pid);
+            return string.Equals(p.ProcessName, name, StringComparison.OrdinalIgnoreCase);
+        }
+        catch (ArgumentException)
+        {
+            return false; // no process with that id
+        }
+        catch (InvalidOperationException)
+        {
+            return false; // exited between lookup and name read
+        }
     }
 
     private static bool TryParseArgs(string[] args, out int port, out int? parentPid, out string? logPath)
