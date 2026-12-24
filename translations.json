@@ -2877,6 +2877,16 @@
       "Translated": "当你的伤害数字以 69 结尾时，在伤害跳字中添加 NICE 字样。也可以选择以 67 结尾，或者自定义数字。"
     }
   },
+  "NiceTitle": {
+    "Punchline": {
+      "Original": "Colors other players' titles by how rare they are, from common to a rainbow shimmer for the rarest.",
+      "Translated": "根据其他玩家称号的稀有度为其着色，从普通到最稀有的彩虹闪烁效果。"
+    },
+    "Description": {
+      "Original": "Colors titles on player nameplates by rarity.\n\nTiers: Common, Rare, Epic, Legendary, Ultimate. Ultimate titles (owned by fewer than 1.2% of tracked players) shimmer in rainbow colors.\n\nRarity comes from a snapshot of FFXIV Collect ownership statistics baked into the plugin; the plugin makes no network requests. Only you see the colors.",
+      "Translated": "根据稀有度为玩家名牌上的称号着色。\n\n档次：普通、稀有、史诗、传说、绝境战。绝境战称号（由不到 1.2% 的追踪玩家拥有）会闪烁彩虹光芒。\n\n稀有度数据来源于内置于插件中的 FFXIV Collect 拥有率统计快照；插件不会发送任何网络请求。只有你能看到这些颜色。"
+    }
+  },
   "Nicknamer": {
     "Punchline": {
       "Original": "Is this person Dew or Drew? I couldn't remember, so I made this plugin. Now I don't have to!",
@@ -4135,6 +4145,16 @@
     "Description": {
       "Original": "Automatically copy ANY text on your screen.\n\nThere are two modes:\n        -Normal Mode: Automatically copies a select number of text elements to your clipboard.\n        -Text Copy Mode: This mode allows you to copy the text of ANY text element on the screen.\n\nDefault keybinds to toggle between the two modes are:\n      [Left Control] [Left Shift] [Spacebar]",
       "Translated": "自动复制屏幕上的任意文本。\n\n有两种模式：\n        -普通模式：自动将选定数量的文本元素复制到剪贴板。\n        -文本复制模式：此模式允许你复制屏幕上任意文本元素的内容。\n\n切换模式的默认快捷键为：\n      [Left Control] [Left Shift] [Spacebar]"
+    }
+  },
+  "TalkTypewriter": {
+    "Punchline": {
+      "Original": "Typewriter pacing for FFXIV NPC dialogue, as a Dalamud plugin.",
+      "Translated": "为 FFXIV NPC 对话提供打字机效果节奏的 Dalamud 插件。"
+    },
+    "Description": {
+      "Original": "An FFXIV Dalamud plugin that replaces the default instant NPC dialogue reveal with a configurable per-character typewriter speed. Global speed slider plus per-NPC overrides, applied to the Talk addon in quest dialogue and cutscenes.",
+      "Translated": "一个 FFXIV Dalamud 插件，用可配置的逐角色打字机速度替换默认的 NPC 对话瞬间显示。提供全局速度滑块以及每个 NPC 的自定义覆盖设置，适用于任务对话和过场动画中的 Talk 插件。"
     }
   },
   "TargetDebuffs": {
