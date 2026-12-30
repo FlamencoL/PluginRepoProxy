@@ -33,10 +33,15 @@ internal sealed class ClientHijacker : IDisposable
 
     // ours -> original, so we only ever restore what we replaced.
     private readonly Dictionary<HttpClient, HttpClient> originals = new(ReferenceEqualityComparer.Instance);
-    // original -> ours, so one original always maps to one wrapper.
-    private readonly Dictionary<HttpClient, HttpClient> wrappers = new(ReferenceEqualityComparer.Instance);
+    // original -> ours, so one original always maps to one wrapper. Two maps, because since
+    // Dalamud 15.0.5.0 repos hold the same client as SharedHttpClient/the downloader, but only
+    // repo requests go through the translating handler.
+    private readonly Dictionary<HttpClient, HttpClient> plainWrappers = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<HttpClient, HttpClient> repoWrappers = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<HttpClient> ourRepoClients = new(ReferenceEqualityComparer.Instance);
 
     private HttpClient? ourShared;
+    private HttpClient? ourDownloader;
     private IList? lastRepos;
     private bool pendingReload;
     private Task? reloadTask;
@@ -85,6 +90,7 @@ internal sealed class ClientHijacker : IDisposable
             }
 
             SwapShared();
+            SwapDownloader();
             SwapRepos();
             MaybeReload();
         }
@@ -121,9 +127,23 @@ internal sealed class ClientHijacker : IDisposable
             return;
         }
 
-        ourShared = Wrap(current);
+        ourShared = Wrap(current, translate: false);
         bridge.SetSharedClient(ourShared);
         log.Debug("[PluginRepoProxy] 已接管 HappyHttpClient.SharedHttpClient（插件下载/图标）");
+    }
+
+    private void SwapDownloader()
+    {
+        if (!bridge.CanSwapDownloader)
+            return;
+
+        var current = bridge.GetDownloaderClient();
+        if (current == null || originals.ContainsKey(current))
+            return;
+
+        ourDownloader = Wrap(current, translate: false);
+        bridge.SetDownloaderClient(ourDownloader);
+        log.Debug("[PluginRepoProxy] 已接管 PluginDownloader（插件下载）");
     }
 
     private void SwapRepos()
@@ -145,13 +165,16 @@ internal sealed class ClientHijacker : IDisposable
             if (current == null)
                 continue;
 
-            if (originals.ContainsKey(current))
+            if (ourRepoClients.Contains(current))
             {
                 count++;
                 continue;
             }
 
-            bridge.SetRepoClient(repo, Wrap(current, repoHandler));
+            // A repo created after we took over SharedHttpClient already holds our plain wrapper;
+            // give it the translating one for the same original instead.
+            var original = originals.TryGetValue(current, out var o) ? o : current;
+            bridge.SetRepoClient(repo, Wrap(original, translate: true));
             swapped++;
             count++;
             log.Debug($"[PluginRepoProxy] 已接管仓库：{bridge.GetRepoUrl(repo)}");
@@ -194,13 +217,16 @@ internal sealed class ClientHijacker : IDisposable
             TaskScheduler.Default);
     }
 
-    private HttpClient Wrap(HttpClient original, HttpMessageHandler? handler = null)
+    private HttpClient Wrap(HttpClient original, bool translate)
     {
-        if (!wrappers.TryGetValue(original, out var ours))
+        var map = translate ? repoWrappers : plainWrappers;
+        if (!map.TryGetValue(original, out var ours))
         {
-            ours = routing.CreateClientLike(original, handler);
-            wrappers[original] = ours;
+            ours = routing.CreateClientLike(original, translate ? repoHandler : null);
+            map[original] = ours;
             originals[ours] = original;
+            if (translate)
+                ourRepoClients.Add(ours);
         }
 
         return ours;
@@ -211,6 +237,8 @@ internal sealed class ClientHijacker : IDisposable
         var live = new HashSet<HttpClient>(ReferenceEqualityComparer.Instance);
         if (ourShared != null)
             live.Add(ourShared);
+        if (ourDownloader != null)
+            live.Add(ourDownloader);
         foreach (var repo in currentRepos.Cast<object>())
         {
             if (bridge.GetRepoClient(repo) is { } c)
@@ -219,7 +247,8 @@ internal sealed class ClientHijacker : IDisposable
 
         foreach (var ours in originals.Keys.Where(k => !live.Contains(k)).ToList())
         {
-            wrappers.Remove(originals[ours]);
+            var map = ourRepoClients.Remove(ours) ? repoWrappers : plainWrappers;
+            map.Remove(originals[ours]);
             originals.Remove(ours);
             ours.Dispose(); // disposeHandler:false, so the shared RoutingHandler survives
         }
@@ -234,6 +263,9 @@ internal sealed class ClientHijacker : IDisposable
         {
             if (ourShared != null && ReferenceEquals(bridge.GetSharedClient(), ourShared))
                 bridge.SetSharedClient(originals[ourShared]);
+
+            if (ourDownloader != null && ReferenceEquals(bridge.GetDownloaderClient(), ourDownloader))
+                bridge.SetDownloaderClient(originals[ourDownloader]);
 
             if (bridge.GetRepos() is { } repos)
             {
@@ -253,8 +285,11 @@ internal sealed class ClientHijacker : IDisposable
 
         // Our wrappers are not disposed here: an in-flight request may still hold one.
         originals.Clear();
-        wrappers.Clear();
+        plainWrappers.Clear();
+        repoWrappers.Clear();
+        ourRepoClients.Clear();
         ourShared = null;
+        ourDownloader = null;
         lastRepos = null;
         HijackedRepoCount = 0;
         sharedConflictReported = false;

@@ -17,6 +17,11 @@ namespace PluginRepoProxy.Interop;
 ///  - Service&lt;PluginManager&gt;.Get().Repos  (List&lt;PluginRepository&gt;, replaced on settings change)
 ///      each PluginRepository has a private readonly HttpClient httpClient used for pluginmaster;
 ///  - PluginManager.ReloadAllReposAsync(bool force) / ReposReady.
+/// Since 15.0.5.0 (commit 332ee8f4) repos no longer make their own client: their httpClient field
+/// holds SharedHttpClient as it was when the repo was created. Plugin zips go through
+/// PluginManager.Downloader (PluginDownloader), which keeps the SharedHttpClient it got when
+/// PluginManager was created, in a private readonly field httpClient, so replacing SharedHttpClient
+/// no longer reaches downloads. The downloader is optional: older builds have none.
 /// Every member is resolved up front; anything missing is reported instead of throwing later.
 /// </summary>
 internal sealed class DalamudBridge
@@ -31,6 +36,8 @@ internal sealed class DalamudBridge
     private readonly PropertyInfo? repoUrlProperty;
     private readonly MethodInfo? reloadAllRepos;
     private readonly PropertyInfo? reposReady;
+    private readonly object? downloader;
+    private readonly FieldInfo? downloaderClientField;
 
     public DalamudBridge(IDalamudPluginInterface pluginInterface)
     {
@@ -55,6 +62,11 @@ internal sealed class DalamudBridge
                 reposProperty = t.GetProperty("Repos", Inst);
                 reloadAllRepos = t.GetMethod("ReloadAllReposAsync", Inst, [typeof(bool)]);
                 reposReady = t.GetProperty("ReposReady", Inst);
+
+                downloader = t.GetProperty("Downloader", Inst)?.GetValue(pluginManager);
+                downloaderClientField = downloader?.GetType().GetField("httpClient", Inst);
+                if (downloader != null && downloaderClientField == null)
+                    Problems.Add("PluginDownloader.httpClient 未找到（插件下载不会经代理）");
             }
 
             var repoType = asm.GetType("Dalamud.Plugin.Internal.Types.PluginRepository");
@@ -87,6 +99,12 @@ internal sealed class DalamudBridge
     public bool CanSwapRepos => pluginManager != null && reposProperty != null && repoClientField != null;
 
     public bool CanReload => pluginManager != null && reloadAllRepos != null && reposReady != null;
+
+    public bool CanSwapDownloader => downloader != null && downloaderClientField != null;
+
+    public HttpClient? GetDownloaderClient() => downloaderClientField?.GetValue(downloader) as HttpClient;
+
+    public void SetDownloaderClient(HttpClient client) => downloaderClientField!.SetValue(downloader, client);
 
     public HttpClient? GetSharedClient() => sharedClientField?.GetValue(happyHttpClient) as HttpClient;
 
